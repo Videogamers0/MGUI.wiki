@@ -1,3 +1,5 @@
+### Getting Started
+
 All MGUI-related controls can be created and manipulated through c# code, but XAML may be preferable as it's often more concise. XAML strings can be parsed into `MGElement` instances via [MGUI.Core.UI.XAML.XAMLParser](https://github.com/Videogamers0/MGUI/blob/master/MGUI.Core/UI/XAML/XAMLParser.cs)'s `Load<T>(...)` and `LoadRootWindow(...)` static methods
 
 Recommended usage:
