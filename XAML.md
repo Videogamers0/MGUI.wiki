@@ -1,6 +1,4 @@
-### XAML
-
-All MGUI-related controls can be created and manipulated through c# code, but in many cases, XAML is preferable as it's often more concise. XAML strings can be parsed into `MGElement` instances via the `Load<T>(...)` and `LoadRootWindow(...)` static methods in [MGUI.Core.UI.XAML.XAMLParser](https://github.com/Videogamers0/MGUI/blob/master/MGUI.Core/UI/XAML/XAMLParser.cs)
+All MGUI-related controls can be created and manipulated through c# code, but XAML may be preferable as it's often more concise. XAML strings can be parsed into `MGElement` instances via [MGUI.Core.UI.XAML.XAMLParser](https://github.com/Videogamers0/MGUI/blob/master/MGUI.Core/UI/XAML/XAMLParser.cs)'s `Load<T>(...)` and `LoadRootWindow(...)` static methods
 
 Recommended usage:
 - Add a .xaml file to your project, with `Build Action` = `Embedded Resource`
@@ -52,13 +50,13 @@ Notice that we've defined the default xml namespace as `clr-namespace:MGUI.Core.
 </Window>
 ```
 
-The XAMLParser will automatically replace element aliases such as `Window` with their corresponding `XAMLWindow` if you set the `SantitizeXAMLString` parameter to `true` when calling `XAMLParser.Load<T>(...)`/`XAMLParser.LoadRootWindow(...)`. But you may prefer to use the actual name instead of an alias because then the Visual Studio XAML editor window can provide autocomplete suggestions.
+The XAMLParser will automatically replace aliased element names such as `Window` with their corresponding names such as `XAMLWindow`. (`XAMLParser.Load<T>(...)` and `XAMLParser.LoadRootWindow(...)` have a parameter, `SanitizeXAMLString` which applies the re-naming for you). You may prefer to use the actual name, because then Visual Studio's XAML editor can provide autocomplete suggestions.
 
 ![MGUI_XAML_Autocomplete](https://user-images.githubusercontent.com/9426230/202820774-decaa373-b314-4ef5-9933-31be4430c222.png)
 
-A few common properties also have optional abbreviated property names:
+A few common properties have optional abbreviated property names:
 
-| Property | Abbreviation(s) |
+| Property | Abbreviation |
 | -------- | --------------- |
 | HorizontalAlignment | HA |
 | HorizontalContentAlignment | HCA |
@@ -68,7 +66,7 @@ A few common properties also have optional abbreviated property names:
 | BorderBrush | BB |
 | BorderThickness | BT |
 
-### Referencing XAML Elements in c#
+# Referencing XAML Elements in c#
 
 Everything that can be done in XAML can also be done in c#. But not everything that can be done in c# can be done in XAML. Oftentimes you will need to apply a `Name` to an element defined in XAML.
 ```xaml
@@ -90,29 +88,34 @@ Button_Sample1.AddCommandHandler((button, e) =>
 });
 ```
 
-### Generic Types
+# Generic Types
 
 Some `MGElement` types have a generic type parameter, such as `MGComboBox<TItemType`, `MGListBox<TItemType>`, and `MGListView<TItemType>`. To specify a generic type in XAML, use the [x:Type Markup Extension](https://learn.microsoft.com/en-us/dotnet/desktop/xaml-services/xtype-markup-extension). For example, suppose you have a simple `Person` object:
 ```c#
 public readonly record struct Person(int Id, string FirstName, string LastName, bool IsMale);
 ```
-And you want to use this type for an `MGListView<TItemType>`'s ItemsSource.
+And you want to use this type for an `MGListView<TItemType>`'s `ItemsSource`.
 ```xaml
 <XAMLWindow xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core" 
             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
             Left="100" Top="100" Width="300" Height="300"
             TitleText="ListView Sample">
+
+    <!-- Define the namespace where the Person object exists, then set ItemType using the x:Type markup extension -->
     <XAMLListView Name="ListView_Sample1" xmlns:local="clr-namespace:MGUI.Samples;assembly=MGUI.Samples" ItemType="{x:Type local:Person}">
+
         <XAMLListViewColumn Width="50">
             <XAMLListViewColumn.Header>
                 <XAMLTextBlock IsBold="True" TextAlignment="Center" Text="Id" />
             </XAMLListViewColumn.Header>
         </XAMLListViewColumn>
+
         <XAMLListViewColumn Width="*">
             <XAMLListViewColumn.Header>
                 <XAMLTextBlock IsBold="True" TextAlignment="Center" Text="First Name" />
             </XAMLListViewColumn.Header>
         </XAMLListViewColumn>
+
         <XAMLListViewColumn Width="*">
             <XAMLListViewColumn.Header>
                 <XAMLTextBlock IsBold="True" TextAlignment="Center" Text="Last Name" />
@@ -152,54 +155,144 @@ ListView_Sample1.SetItemsSource(People);
 
 Result:
 
-![MGUI_XAML_ListView1](https://user-images.githubusercontent.com/9426230/202824143-51c975f6-53ea-4f8e-9090-a870cce9f93c.png)
+![MGUI_XAML_ListView1](https://user-images.githubusercontent.com/9426230/202834741-81d48833-f34d-4528-996a-7f80e661d5b1.png)
 
-### Styles
+# Styles
 
 Styles allow you to conveniently set properties of all child elements to a particular value.
 ```xaml
 <XAMLWindow xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-            Left="50" Top="50" Width="200" Height="200" IsUserResizable="False" TitleText="Styles Sample">
-    <XAMLStackPanel Orientation="Vertical">
+            Left="50" Top="50" Width="200" Height="150" IsUserResizable="False" TitleText="Styles Sample">
+    
+    <XAMLStackPanel Orientation="Vertical" Spacing="5">
         <XAMLStackPanel.Styles>
+            <!-- This is an implicit style. Since it doesn't have a Name, it will affect ALL child TextBlocks 
+            (unless the TextBlock explicitly opts out of styling by setting IsStyleable="false") -->
             <XAMLStyle TargetType="TextBlock">
                 <XAMLStyleSetter Property="HorizontalAlignment" Value="Right" />
             </XAMLStyle>
         </XAMLStackPanel.Styles>
 
-        <XAMLTextBlock Text="One" IsStyleable="False" />
-        <XAMLTextBlock Text="Two" />
+        <!-- This textblock ignores all styles because IsStyleable="false" -->
+        <!-- Its HorizontalAlignment remains at the default value of "Stretch" -->
+        <XAMLTextBlock Background="RGB(40,40,40)" Text="One" IsStyleable="False" />
+        
+        <!-- This textblock inherits HorizontalAlignment="Right" from the implicit style defined above -->
+        <XAMLTextBlock Background="RGB(40,40,40)" Text="Two" />
+
         <XAMLStackPanel Orientation="Vertical">
+            <!-- These styles have an explicit name. They will only affect TextBlocks where StyleNames contains the name -->
             <XAMLStackPanel.Styles>
-                <XAMLStyle TargetType="TextBlock" Name="Test1">
+                <XAMLStyle TargetType="TextBlock" Name="Explicit1">
                     <XAMLStyleSetter Property="HorizontalAlignment" Value="Center" />
                     <XAMLStyleSetter Property="Foreground" Value="Red" />
                 </XAMLStyle>
+                <XAMLStyle TargetType="TextBlock" Name="Explicit2">
+                    <XAMLStyleSetter Property="HorizontalAlignment" Value="Left" />
+                </XAMLStyle>
             </XAMLStackPanel.Styles>
-            <XAMLTextBlock Text="Three" StyleNames="Test1" />
-            <XAMLTextBlock Text="Four" StyleNames="Test1" Foreground="Orange" />
-            <XAMLTextBlock Text="Five" Foreground="Blue" />
+
+            <!-- This TextBlock is affected by the implicit style and the "Explicit1" style, in that order. -->
+            <!-- So HorizontalAlignment="Right" is applied first, then HorizontalAlignment="Center" and Foreground="Red" are applied -->
+            <XAMLTextBlock Background="RGB(40,40,40)" Text="Three" StyleNames="Explicit1" />
+            
+            <!-- This TextBlock uses a comma delimiter to specify multiple explicit style names that are applied to it. -->
+            <!-- The "Explicit1" style sets Foreground="Red", but that value is overridden with Foreground="Orange" -->
+            <XAMLTextBlock Background="RGB(40,40,40)" Text="Four" StyleNames="Explicit1,Explicit2" Foreground="Orange" />
+            
+            <!-- This TextBlock didn't opt in to either Explicit style, so it's only affected by the outer implicit style, setting HorizontalAlignment="Right" -->
+            <XAMLTextBlock Background="RGB(40,40,40)" Text="Five" Foreground="Blue" />
         </XAMLStackPanel>
-        <XAMLTextBlock Text="Six" />
-        <XAMLTextBlock Text="Seven" />
     </XAMLStackPanel>
 </XAMLWindow>
 ```
 Result:
 
-![MGUI_XAML_Styles1](https://user-images.githubusercontent.com/9426230/202824832-cecc8617-befe-4f23-9d7f-016f392e424c.png)
+![MGUI_XAML_Styles1](https://user-images.githubusercontent.com/9426230/202835448-f81e6e05-9f9b-42e9-b87a-1afbe6bef545.png)
 
-- The 1st `XAMLStackPanel` defines a style that sets `HorizontalAlignment=Right` on all `XAMLTextBlock` children. This style is **implicit** because it doesn't have a name. **Implicit** styles are applied to all children of the given `TargetType`.
-- The 2nd `XAMLStackPanel` defines a style that sets `HorizontalAlignment=Center` and `Foreground=Red` on all `XAMLTextBlock` children. This style is **explicit** because its been given the name `Test1`. **Explicit** styles are only applied to children of the given `TargetType` that include that style name in their `StyleNames` property.
+- Styles must have a `TargetType` (`Button`, `TextBlock`, `Image`, `CheckBox` etc)
+- They may also have a `Name`
+  - If a `Name` is not specified, the style is **implicit**. It will be applied to all child elements of the given `TargetType`
+  - If a `Name` is specified, the style is **explicit**. It will only be applied to child elements of the given `TargetType` that also opt in to receiving the style via the `StyleNames` property
+  - Elements can opt in to multiple explicit styles by specifying several style names, separated by a comma. The styles are applied in the order their names are listed.
 
-- The 1st `MGTextBlock` ignores its parent's style because `IsStyleable=false`
-- The 2nd `MGTextBlock` inherits `HorizontalAlignment=Right` from the 1st style
-- The 3rd `MGTextBlock` inherits `HorizontalAlignment=Right` from the 1st style, but also `HorizontalAlignment=Center` from the 2nd style. `HorizontalAlignment=Center` takes precedence because it's defined closer to the hierarchical level of the textblock. It also inherits `Foreground=Red` from 2nd style.
-- The 4th `MGTextBlock` inherits the same property values as the 3rd, but explicitly overwrites the styled Foreground value with its own value.
-- The 5th `MGTextBlock` only inherits `HorizontalAlignment=Right` from the 1st `XAMLStyle`. It does not inherit anything from the 2nd style because the 2nd style is explicitly named "Test1", and this element does not contain `StyleNames="Test1"`
+# Type Converters
 
-The `StyleNames` property can contain several explicit styles, by separating multiple names with a comma.
+### Color
 
-### Type Converters
+To specify a Color in XAML, use one of these formats:
 
-TODO: Finish documentation, XAMLColor/XAMLThickness/XAMLRectangle/XAMLFillBrush/XAMLBorderBrush
+| Format | Example | Result |
+| ------ | ------- | ------ |
+| Name | LightCoral | ![LightCoral](https://placehold.co/15x15/f03c15/f03c15.png) |
+| Hex | #F08080 | ![LightCoral](https://placehold.co/15x15/f03c15/f03c15.png) |
+| RGB | RGB(240, 128, 128) | ![LightCoral](https://placehold.co/15x15/f03c15/f03c15.png) |
+| RGBA | RGBA(240, 128, 128, 255) | ![LightCoral](https://placehold.co/15x15/f03c15/f03c15.png) |
+
+You can also apply an opacity scalar, such as `Red * 0.8` (Spaces are not required. `Red*0.8` is also valid)
+
+Example:
+```xaml
+<TextBlock Background="rgb(240, 128, 128)" Foreground="Cyan * 0.5" />
+```
+(Values are case-insensitive except the HTML Color Name)
+
+### IFillBrush
+
+Many elements have `IFillBrush` properties. 
+
+If you specify a single color, it will be converted to an `MGSolidFillBrush`.
+```xaml
+<Button Background="Blue" Padding="10" BorderBrush="Red" BorderThickness="2">
+    <TextBlock IsBold="true" FontSize="14" TextAlignment="Center" Text="Hello\nWorld" />
+</Button>
+```
+![MGUI_XAML_SolidFillBrush1](https://user-images.githubusercontent.com/9426230/202835966-69daa975-2085-442c-a406-632f4fa5730e.png)
+
+If you specify 2 colors, delimited by a pipe `|` character, it will be converted to an `MGDiagonalGradientBrush`.
+```xaml
+<Button Background="Blue|Yellow" Padding="10" BorderBrush="Red" BorderThickness="2">
+    <TextBlock IsBold="true" FontSize="14" TextAlignment="Center" Text="Hello\nWorld" />
+</Button>
+```
+![MGUI_XAML_DiagonalGradientBrush1](https://user-images.githubusercontent.com/9426230/202835996-60dff189-6e7d-43ae-8908-1a5a0cd92702.png)
+
+If you specify 4 colors, delimited by a pipe `|` character, it will be converted to an `MGGradientFillBrush`. (Topleft, Topright, Bottomright, Bottomleft)
+```xaml
+<Button Background="Blue|Yellow|Green|Orange" Padding="10" BorderBrush="Red" BorderThickness="2">
+    <TextBlock IsBold="true" FontSize="14" TextAlignment="Center" Text="Hello\nWorld" />
+</Button>
+```
+![MGUI_XAML_GradientBrush1](https://user-images.githubusercontent.com/9426230/202836054-12fba6f0-da51-4a63-84f1-ce53600a335f.png)
+
+### IBorderBrush
+
+Many elements have a `BorderBrush` property of type `IBorderBrush`.
+
+If you specify a single `IFillBrush`, it will be converted to an `MGUniformBorderBrush` where each edge is comprised of the same `IFillBrush`.
+```xaml
+<Button BorderBrush="rgb(240,50,150)" BorderThickness="10" Padding="10">
+    <TextBlock IsBold="true" FontSize="14" TextAlignment="Center" Text="Hello\nWorld" />
+</Button>
+```
+![MGUI_XAML_UniformBorderBrush1](https://user-images.githubusercontent.com/9426230/202836234-af4ce25b-77c7-4366-a554-b7d910a19517.png)
+
+If you specify 4 `IFillBrush`es, separated by a hyphen `-` character, it will be converted to an `MGDockedBorderBrush` (Left, Top, Right, Bottom).
+```xaml
+<Button BorderBrush="LightGreen-DarkGreen-ForestGreen-GreenYellow" BorderThickness="10" Padding="10">
+    <TextBlock IsBold="true" FontSize="14" TextAlignment="Center" Text="Hello\nWorld" />
+</Button>
+```
+![MGUI_XAML_DockedBorderBrush1](https://user-images.githubusercontent.com/9426230/202836335-850f8ee5-ea91-4605-ac53-468aee9db1c4.png)
+
+Note: If all 4 `IFillBrushes` are `MGSolidColorBrush`, then the corners of the border will be split diagonally, as seen in the above image.
+
+You don't need to use solid color brushes. If you'd like, you can specify gradient fill brushes. Check out this abomination!
+```xaml
+<Button BorderBrush="Purple|Cyan-DarkGreen|White|RoyalBlue|rgb(0,128,240)-ForestGreen-GreenYellow|Gray" BorderThickness="10" Padding="10">
+    <TextBlock IsBold="true" FontSize="14" TextAlignment="Center" Text="Hello\nWorld" />
+</Button>
+```
+![MGUI_XAML_DockedBorderBrush2](https://user-images.githubusercontent.com/9426230/202836490-151bd95d-a6f3-4186-9453-aad79922dcbf.png)
+
+Note: Since not all 4 `IFillBrushes` are `MGSolidColorBrush`, the corners aren't split diagonally. Instead, the top and bottom brushes occupy the corners.
