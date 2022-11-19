@@ -26,33 +26,22 @@ string XAMLString = ReadEmbeddedResourceAsString(CurrentAssembly, ResourceName);
 MGWindow Window = XAMLParser.LoadRootWindow(Desktop, XAMLString, false);
 ```
 
-XAML is initially parsed to a middleman type, whose name is prefixed with "XAML", such as `XAMLWindow` or `XAMLButton`. These objects are then converted to `MGElement` instances such as `MGWindow` or `MGButton`.
-
 Sample XAML:
 ```xaml
-<XAMLWindow xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core" 
-            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            Left="100" Top="100" Width="200" Height="100"
-            BorderBrush="Crimson" BorderThickness="2" Background="White" TextForeground="Black" 
-            Padding="10" TitleText="XAML Test" IsUserResizable="False">
-    <XAMLTextBlock Text="Hello World" Padding="10" Background="LightGray" TextAlignment="Center" />
-</XAMLWindow>
-```
-
-Result:
-
-![MGUI_XAML1](https://user-images.githubusercontent.com/9426230/202819782-f35c7c54-0717-4833-8532-ec7807917f59.png)
-
-Notice that we've defined the default xml namespace as `clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core` You also could have achieved the same result with this XAML:
-```xaml
-<Window Left="100" Top="100" Width="200" Height="100"
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core" 
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Left="100" Top="100" Width="200" Height="100"
         BorderBrush="Crimson" BorderThickness="2" Background="White" TextForeground="Black" 
         Padding="10" TitleText="XAML Test" IsUserResizable="False">
     <TextBlock Text="Hello World" Padding="10" Background="LightGray" TextAlignment="Center" />
 </Window>
 ```
 
-The XAMLParser will automatically replace aliased element names such as `Window` with their corresponding names such as `XAMLWindow`. (`XAMLParser.Load<T>(...)` and `XAMLParser.LoadRootWindow(...)` have a parameter, `SanitizeXAMLString` which applies the re-naming for you). You may prefer to use the actual name, because then Visual Studio's XAML editor can provide autocomplete suggestions.
+Result:
+
+![MGUI_XAML1](https://user-images.githubusercontent.com/9426230/202819782-f35c7c54-0717-4833-8532-ec7807917f59.png)
+
+Assuming you set the default XML namespace to `xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"`, Visual Studio's XAML editor can provide autocomplete suggestions.
 
 ![MGUI_XAML_Autocomplete](https://user-images.githubusercontent.com/9426230/202820774-decaa373-b314-4ef5-9933-31be4430c222.png)
 
@@ -72,12 +61,12 @@ A few common properties have optional abbreviated property names:
 
 Everything that can be done in XAML can also be done in c#. But not everything that can be done in c# can be done in XAML. Oftentimes you will need to apply a `Name` to an element defined in XAML.
 ```xaml
-<XAMLWindow xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core" 
-            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            Left="100" Top="100" Width="200" Height="100"
-            IsTitleBarVisible="False" IsUserResizable="False" Padding="0" BorderThickness="0">
-    <XAMLButton Name="Button_Sample1" Content="Click me" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-</XAMLWindow>
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core" 
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Left="100" Top="100" Width="200" Height="100"
+        IsTitleBarVisible="False" IsUserResizable="False" Padding="0" BorderThickness="0">
+    <Button Name="Button_Sample1" Content="Click me" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+</Window>
 ```
 Then you can retrieve the element in your c# code using `MGWindow.GetElementByName<T>(string)` instance method:
 ```c#
@@ -98,33 +87,33 @@ public readonly record struct Person(int Id, string FirstName, string LastName, 
 ```
 And you want to use this type for an `MGListView<TItemType>`'s `ItemsSource`.
 ```xaml
-<XAMLWindow xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core" 
-            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            Left="100" Top="100" Width="300" Height="300"
-            TitleText="ListView Sample">
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core" 
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Left="100" Top="100" Width="300" Height="300"
+        TitleText="ListView Sample">
 
     <!-- Define the namespace where the Person object exists, then set ItemType using the x:Type markup extension -->
-    <XAMLListView Name="ListView_Sample1" xmlns:local="clr-namespace:MGUI.Samples;assembly=MGUI.Samples" ItemType="{x:Type local:Person}">
+    <ListView Name="ListView_Sample1" xmlns:local="clr-namespace:MGUI.Samples;assembly=MGUI.Samples" ItemType="{x:Type local:Person}">
 
-        <XAMLListViewColumn Width="50">
-            <XAMLListViewColumn.Header>
-                <XAMLTextBlock IsBold="True" TextAlignment="Center" Text="Id" />
-            </XAMLListViewColumn.Header>
-        </XAMLListViewColumn>
+        <ListViewColumn Width="50">
+            <ListViewColumn.Header>
+                <TextBlock IsBold="True" TextAlignment="Center" Text="Id" />
+            </ListViewColumn.Header>
+        </ListViewColumn>
 
-        <XAMLListViewColumn Width="*">
-            <XAMLListViewColumn.Header>
-                <XAMLTextBlock IsBold="True" TextAlignment="Center" Text="First Name" />
-            </XAMLListViewColumn.Header>
-        </XAMLListViewColumn>
+        <ListViewColumn Width="*">
+            <ListViewColumn.Header>
+                <TextBlock IsBold="True" TextAlignment="Center" Text="First Name" />
+            </ListViewColumn.Header>
+        </ListViewColumn>
 
-        <XAMLListViewColumn Width="*">
-            <XAMLListViewColumn.Header>
-                <XAMLTextBlock IsBold="True" TextAlignment="Center" Text="Last Name" />
-            </XAMLListViewColumn.Header>
-        </XAMLListViewColumn>
-    </XAMLListView>
-</XAMLWindow>
+        <ListViewColumn Width="*">
+            <ListViewColumn.Header>
+                <TextBlock IsBold="True" TextAlignment="Center" Text="Last Name" />
+            </ListViewColumn.Header>
+        </ListViewColumn>
+    </ListView>
+</Window>
 ```
 Then in your c# code:
 ```c#
@@ -163,50 +152,50 @@ Result:
 
 Styles allow you to conveniently set properties of all child elements to a particular value.
 ```xaml
-<XAMLWindow xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-            Left="50" Top="50" Width="200" Height="150" IsUserResizable="False" TitleText="Styles Sample">
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Left="50" Top="50" Width="200" Height="150" IsUserResizable="False" TitleText="Styles Sample">
     
-    <XAMLStackPanel Orientation="Vertical" Spacing="5">
-        <XAMLStackPanel.Styles>
+    <StackPanel Orientation="Vertical" Spacing="5">
+        <StackPanel.Styles>
             <!-- This is an implicit style. Since it doesn't have a Name, it will affect ALL child TextBlocks 
             (unless the TextBlock explicitly opts out of styling by setting IsStyleable="false") -->
-            <XAMLStyle TargetType="TextBlock">
-                <XAMLStyleSetter Property="HorizontalAlignment" Value="Right" />
-            </XAMLStyle>
-        </XAMLStackPanel.Styles>
+            <Style TargetType="TextBlock">
+                <Setter Property="HorizontalAlignment" Value="Right" />
+            </Style>
+        </StackPanel.Styles>
 
         <!-- This textblock ignores all styles because IsStyleable="false" -->
         <!-- Its HorizontalAlignment remains at the default value of "Stretch" -->
-        <XAMLTextBlock Background="RGB(40,40,40)" Text="One" IsStyleable="False" />
+        <TextBlock Background="RGB(40,40,40)" Text="One" IsStyleable="False" />
         
         <!-- This textblock inherits HorizontalAlignment="Right" from the implicit style defined above -->
-        <XAMLTextBlock Background="RGB(40,40,40)" Text="Two" />
+        <TextBlock Background="RGB(40,40,40)" Text="Two" />
 
-        <XAMLStackPanel Orientation="Vertical">
+        <StackPanel Orientation="Vertical">
             <!-- These styles have an explicit name. They will only affect TextBlocks where StyleNames contains the name -->
-            <XAMLStackPanel.Styles>
-                <XAMLStyle TargetType="TextBlock" Name="Explicit1">
-                    <XAMLStyleSetter Property="HorizontalAlignment" Value="Center" />
-                    <XAMLStyleSetter Property="Foreground" Value="Red" />
-                </XAMLStyle>
-                <XAMLStyle TargetType="TextBlock" Name="Explicit2">
-                    <XAMLStyleSetter Property="HorizontalAlignment" Value="Left" />
-                </XAMLStyle>
-            </XAMLStackPanel.Styles>
+            <StackPanel.Styles>
+                <Style TargetType="TextBlock" Name="Explicit1">
+                    <Setter Property="HorizontalAlignment" Value="Center" />
+                    <Setter Property="Foreground" Value="Red" />
+                </Style>
+                <Style TargetType="TextBlock" Name="Explicit2">
+                    <Setter Property="HorizontalAlignment" Value="Left" />
+                </Style>
+            </StackPanel.Styles>
 
             <!-- This TextBlock is affected by the implicit style and the "Explicit1" style, in that order. -->
             <!-- So HorizontalAlignment="Right" is applied first, then HorizontalAlignment="Center" and Foreground="Red" are applied -->
-            <XAMLTextBlock Background="RGB(40,40,40)" Text="Three" StyleNames="Explicit1" />
+            <TextBlock Background="RGB(40,40,40)" Text="Three" StyleNames="Explicit1" />
             
             <!-- This TextBlock uses a comma delimiter to specify multiple explicit style names that are applied to it. -->
             <!-- The "Explicit1" style sets Foreground="Red", but that value is overridden with Foreground="Orange" -->
-            <XAMLTextBlock Background="RGB(40,40,40)" Text="Four" StyleNames="Explicit1,Explicit2" Foreground="Orange" />
+            <TextBlock Background="RGB(40,40,40)" Text="Four" StyleNames="Explicit1,Explicit2" Foreground="Orange" />
             
             <!-- This TextBlock didn't opt in to either Explicit style, so it's only affected by the outer implicit style, setting HorizontalAlignment="Right" -->
-            <XAMLTextBlock Background="RGB(40,40,40)" Text="Five" Foreground="Blue" />
-        </XAMLStackPanel>
-    </XAMLStackPanel>
-</XAMLWindow>
+            <TextBlock Background="RGB(40,40,40)" Text="Five" Foreground="Blue" />
+        </StackPanel>
+    </StackPanel>
+</Window>
 ```
 Result:
 
