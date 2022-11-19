@@ -43,7 +43,7 @@ Result:
 
 Assuming you set the default XML namespace to `xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"`, Visual Studio's XAML editor can provide autocomplete suggestions.
 
-![MGUI_XAML_Autocomplete](https://user-images.githubusercontent.com/9426230/202820774-decaa373-b314-4ef5-9933-31be4430c222.png)
+![MGUI_XAML_Autocomplete1](https://user-images.githubusercontent.com/9426230/202871837-67650db2-4a7f-4730-91a0-2dfba32ce787.png)
 
 A few common properties have optional abbreviated property names:
 
