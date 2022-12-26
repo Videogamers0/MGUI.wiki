@@ -119,7 +119,7 @@ Parameters:<br>
   - Example: "64x32", "64 32", "64,32" (Width=64px, Height=32px)
   - If parameter is not specified, the texture is rendered using the width/height of the `NamedTextureRegion` that is being referenced.
 
-Example: `[Image=SkullAndCrossbones 16x16] There is a 16x16 icon left of this text, and a 32x16 stretched icon to the right [img=SkullAndCrossbones 32x16]`<br>
+Example: `[Image=SkullAndCrossbones 16x16] There is a 16x16 icon left of this text, and a 24x32 stretched icon to the right [img=SkullAndCrossbones 32x16]`<br>
 Remarks: The lineheight of a line containing 1 or more images is given by Max(TextHeight, ImageHeight). The content of a line is positioned based on the TextBlock's `VerticalContentAlignment` (Default=Center). If target width/height is specified, the texture is stretched/compressed to fit that space (non-uniform stretching, aspect-ratio is not preserved)
 
 ![image](https://user-images.githubusercontent.com/9426230/209585206-e2c851ca-c96b-4c2c-a9d7-b473ff1ed834.png)
@@ -129,10 +129,88 @@ Remarks: The lineheight of a line containing 1 or more images is given by Max(Te
 MGDesktop Desktop = ...;
 Texture2D Texture = Content.Load<Texture2D>("Foo");
 Desktop.AddNamedTexture("Foo", Texture);
+
 //  This allows us to reference an image named "Bar", which is rendered using 64,64,32,32 SourceRect of the Foo texture.
 Desktop.AddNamedRegion(new NamedTextureRegion("Foo", "Bar", new Rectangle(64,64,32,32), Color.White));
 
 ...
 
 MGTextBlock TextBlock = new(Window, "[Image=Bar] TextBlock with inlined image");
+```
+
+### ToolTip
+
+Code: `ToolTip`<br>
+Abbreviations: `TT`<br>
+Parameters: The name of the ToolTip to use. To reference a ToolTip, you must first add it to `MGWindow.NamedToolTips` via `MGWindow.AddNamedToolTip(string, MGToolTip)`<br>
+Example: `[ToolTip=Foo]This Text has a ToolTip[/tt], but this Text doesn't`<br>
+Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed ToolTip, rather than reverting back the default value of no ToolTip. ToolTips can be applied to Text and/or inlined Image content. The content of a ToolTip is not affected by `Opacity` formatting codes. ToolTips are only displayed if the mouse is hovering overtop of the exact bounds of the content that is surrounded by the ToolTip tag. Suppose your TextBlock has a line of content consisting of Text that is 16px tall, and an Image that is 32px tall. This would result in a line that is Max(16,32)=32px tall. If the ToolTip were applied to the Text, and the Text was vertically centered, then it's possible that the ToolTip wouldn't be displayed while horizontally hovering the text, and vertically hovering the line that the text belongs to, because only the center 16px (of the 32px line) satisfies the HitTest logic for displaying the ToolTip in this scenario.
+
+![tooltip](https://user-images.githubusercontent.com/9426230/209588065-27a37d91-addb-4d13-893b-de16ce07e86b.gif)
+```c#
+//  In order to reference a ToolTip by a string key, we must add the ToolTip to the MGWindow instance
+MGDesktop Desktop = ...;
+MGWindow Window = new(Desktop, 0, 0, 500, 500);
+Desktop.Windows.Add(Window);
+
+MGToolTip SampleToolTip = new(Window, Window, 0, 0);
+SampleToolTip.DefaultTextForeground.NormalValue = Color.White;
+SampleToolTip.BackgroundBrush.NormalValue = SolidFillBrushes.Gray;
+SampleToolTip.SetContent("Sample ToolTip", null, 12);
+SampleToolTip.ApplySizeToContent(SizeToContent.WidthAndHeight, 0, 0);
+
+//  This allows us to reference a ToolTip named "Foo"
+Window.AddNamedToolTip("Foo", SampleToolTip);
+
+...
+
+MGTextBlock TextBlock = new(Window, "TextBlock with [ToolTip=Foo]ToolTip[/ToolTip] on a single word");
+```
+
+### Action
+
+Actions are delegates that can be attached to specific content within a TextBlock. The delegate is invoked when the associated content is clicked.
+
+Code: `Action`<br>
+Abbreviations: `Command`<br>
+Parameters: The name of the Action to use. To reference an Action, you must first add it to `MGWindow.NamedActions` via `MGWindow.AddNamedAction(string, Action<MGElement>)`<br>
+Example: `[Action=Foo][Underline][Color=DarkBlue]Click Here[/Color][/Underline][/Action] to make this text Orange`<br>
+Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed Action, rather than reverting back the default value of no action. Actions can be applied to Text and/or inlined Image content. Actions are invoked during the MouseRelease event of the left mouse button. The input does not necessarily need to be a Click, as long as the released mouse position is overtop of the actionable content.
+
+![action](https://user-images.githubusercontent.com/9426230/209588446-594bab5f-0655-4ab1-98d6-87d2826d4a85.gif)
+
+```c#
+//  In order to reference an Action by a string key, we must add the Action delegate to the MGWindow instance
+MGDesktop Desktop = ...;
+MGWindow Window = new(Desktop, 0, 0, 500, 500);
+Desktop.Windows.Add(Window);
+
+//  This allows us to reference a ToolTip named "Foo"
+Window.AddNamedAction("Foo", 
+    (source) => {
+        if (source is MGTextBlock TextBlock)
+            TextBlock.Foreground.NormalValue = Color.Orange;
+    });
+
+...
+
+MGTextBlock TextBlock = new(Window, "[Action=Foo][Underline][Color=DarkBlue]Click Here[/Color][/Underline][/Action] to make this text Orange");
+```
+
+### Escaping Formatting
+
+All formatting codes are surrounded with bracket characters: `[`,`]`
+
+To use a bracket literal, you can either disable inline formatting by setting `MGTextBlock.AllowsInlineFormatting=false`, manually escaping the open bracket by prefixing it with backslash `\`, or call `MGUI.Core.UI.Text.FTTokenizer.EscapeMarkdown(string)`
+
+```c#
+MGTextBlock TextBlock1 = new(Window, "");
+TextBlock1.AllowsInlineFormatting = false;
+TextBlock1.Text = "Text with open bracket literal: [";
+
+MGTextBlock TextBlock2 = new(Window, "");
+TextBlock2.Text = "Text with open bracket literal: \\[";
+
+MGTextBlock TextBlock3 = new(Window, "");
+TextBlock3.Text = MGUI.Core.UI.Text.FTTokenizer.EscapeMarkdown("Text with open bracket literal: [");
 ```
