@@ -1,0 +1,110 @@
+TextBlocks support the following markdown:
+
+- [Bold]
+- [Italic]
+- [Underline]
+- [Opacity={value}]
+- [Color={color}]
+- [Background={color}]
+- [Shadow={color} {xOffset} {yOffset}]
+- [Image={name} {width} {height}]
+- [ToolTip={name}]
+- [Action={name}]
+
+Formatting codes are case-insensitive. [Italic] is equivalent to [iTaLiC]
+
+--------------
+
+Most values are stored on a stack, so the closing tag will revert to the previous value rather than reverting to the original default value.
+
+```xaml
+<TextBlock Background="LightGray" Padding="6,3" Foreground="Red"
+           Text="Default (Red), [Color=Green]Now Green, [Color=Purple]Now Purple, [/Color] Back to Green, [/Color] Back to Default (Red)" />
+```
+![formatting stack](https://user-images.githubusercontent.com/9426230/209581345-1a8372f6-f11e-4fbf-9b30-cf0d85aaf909.png)
+
+Foreground="Red" was explicitly specified on the TextBlock, so that is the default value.
+The first `[/Color]` closing tag closes the most recent unclosed opening tag (`[Color=Purple]`).
+The second `[/Color]` closing tag closes the `[Color=Green]` tag.
+
+---------------
+
+Bold, Italic, and Underline tags are not stored on a stack.
+
+```xaml
+<TextBlock Background="LightGray" Padding="6,3" Foreground="Red"
+           Text="Default (Not Bold), [Bold]Now Bold, [Bold]Still Bold, [/Bold]Back to Default (Not Bold) even though there were 2 open tags" />
+```
+![formatting stack2](https://user-images.githubusercontent.com/9426230/209581573-b4bbfaa3-3394-45a3-84bd-7e1f21f9b7ac.png)
+
+### Bold
+
+Code: `Bold`<br>
+Abbreviations: `B`<br>
+Example: `[Bold]This text is bold,[/b] But this text isn't. [b]This text is bold,[/bold] But this text isn't.`<br>
+Remarks: Bold has no effect if the TextBlock is using a font that doesn't have a bold variant.
+
+![bold](https://user-images.githubusercontent.com/9426230/209582463-736b652e-6be6-4185-814b-3714094b9efc.png)
+
+### Italic
+
+Code: `Italic`<br>
+Abbreviations: `I`<br>
+Example: `[Italic]This text is italic,[/i] But this text isn't. [i]This text is italic,[/italic] But this text isn't.`<br>
+Remarks: Italic has no effect if the TextBlock is using a font that doesn't have an italic variant.
+
+![italic](https://user-images.githubusercontent.com/9426230/209582523-23a74a52-aec3-4d2a-b4dc-21d012059a8a.png)
+
+### Underline
+
+Code: `Underline`<br>
+Abbreviations: `U`<br>
+Example: `[Underline]This text is underlined,[/u] But this text isn't. [u]This text is underlined,[/underline] But this text isn't.`<br>
+Remarks: Underlines are rendered as a 1px solid horizontal line, using the same color as the foreground color of the underlined text. Underline colors are affected by `Opacity` formatting codes.
+
+![underline](https://user-images.githubusercontent.com/9426230/209582615-446c81cf-b8b8-40b9-9433-95549e47717d.png)
+
+### Opacity
+
+Code: `Opacity`<br>
+Abbreviations: `O`<br>
+Parameters: A floating point value between 0.0 and 1.0<br>
+Example: `[Opacity=0.5]This text has [Underline]50% opacity[/u],[/o] This text is opaque. [o=0.2]This text is mostly transparent[/opacity]`<br>
+Remarks: Opacity affects underlines and background colors too, but does not change the opacity of inlined ToolTip content or inlined Images.
+
+![opacity](https://user-images.githubusercontent.com/9426230/209582998-56a349c2-1eeb-497e-9f9e-088cc6be1ea1.png)
+
+### Color
+
+Code: `Color`<br>
+Abbreviations: `FG`, `Foreground`, `C`<br>
+Parameters: The HTML Color name or Hex color value<br>
+Example: `Default color text (MGTextBlock.Foreground), [Color=Orange]Orange Text[/c], [Color=#00AA00]Green Text, [Color=Purple]Purple Text, [/foreground]Back to Green, [/fg] Back to Default`<br>
+Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed color, rather than reverting back to the default color. Default color is determined by the `MGTextBlock.Foreground` property. If no Foreground is specified, default color is either inherited from a parent element's `MGElement.DefaultTextForeground` property, or from `MGTheme.TextBlockFallbackForeground` property. Colors are affected by `Opacity` formatting codes.
+
+![color](https://user-images.githubusercontent.com/9426230/209583530-a386dfff-71cb-40d3-b718-ee4e67ef054e.png)
+
+### Background
+
+Code: `Background`<br>
+Abbreviations: `BG`<br>
+Parameters: The HTML Color name or Hex color value<br>
+Example: `No background. [Background=Yellow]Yellow Background[/bg], [Background=#00AA00]Green Background, [Background=Purple]Purple Background, [/background] Back to Green, [/bg] Back to none`<br>
+Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed background color, rather than reverting back the default background of `Color.Transparent`. Backgrounds are only rendered to the extents of the associated text. If, for example, the Text is vertically-centered in a TextBlock that is taller than the Text content, or if the TextBlock has non-zero Padding, then the Background color wouldn't span the entire TextBlock's height. Backgrounds are affected by `Opacity` formatting codes.
+
+![background](https://user-images.githubusercontent.com/9426230/209583853-75c3228c-dbea-4eba-b9a9-ec6c3b796052.png)
+
+### Shadow
+
+Code: `Shadow`<br>
+Abbreviations: `S`<br>
+Parameters:<br>
+- The HTML Color name or Hex color value
+- [Optional] The number of pixels to horizontally offset the shadow by, can be negative (Default=1)
+- [Optional] The number of pixels to vertically offset the shadow by, can be negative (Default=1, value is defined in Client-Space, meaning a positive value offsets downwards)
+
+Example: `No shadow, [Shadow=Purple -1 2]Purple shadow, offsetted left by 1, down by 2, [s=#00AA00]Green shadow[/s] Back to Purple, [/s] Back to none.`<br>
+Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed shadow, rather than reverting back the default value of no shadow. Shadows are rendered just before the associated text, but just after underlines, so shadows may end up on top of underlines. Shadows do NOT consume space on the UI's layout; if the offsets are set to a large enough value, the shadow could end up outside the bounds of the TextBlock, which may result in parts of the shadow being clipped (If `MGTextBlock.ClipToBounds=true`)
+
+![shadow](https://user-images.githubusercontent.com/9426230/209584420-868e8843-3e07-47fa-a58e-6ff0ffd24416.png)
+
