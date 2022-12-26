@@ -104,7 +104,35 @@ Parameters:<br>
 - [Optional] The number of pixels to vertically offset the shadow by, can be negative (Default=1, value is defined in Client-Space, meaning a positive value offsets downwards)
 
 Example: `No shadow, [Shadow=Purple -1 2]Purple shadow, offsetted left by 1, down by 2, [s=#00AA00]Green shadow[/s] Back to Purple, [/s] Back to none.`<br>
-Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed shadow, rather than reverting back the default value of no shadow. Shadows are rendered just before the associated text, but just after underlines, so shadows may end up on top of underlines. Shadows do NOT consume space on the UI's layout; if the offsets are set to a large enough value, the shadow could end up outside the bounds of the TextBlock, which may result in parts of the shadow being clipped (If `MGTextBlock.ClipToBounds=true`)
+Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed shadow, rather than reverting back the default value of no shadow. Shadows are rendered just before the associated text, but just after underlines, so shadows may end up on top of underlines. Shadows do NOT consume space on the UI's layout; if the offsets are set to a large enough value, the shadow could end up outside the bounds of the TextBlock, which may result in parts of the shadow being clipped (If `MGTextBlock.ClipToBounds=true`). Shadow colors are affected by `Opacity` formatting codes.
 
 ![shadow](https://user-images.githubusercontent.com/9426230/209584420-868e8843-3e07-47fa-a58e-6ff0ffd24416.png)
 
+### Image
+
+Code: `Image`<br>
+Abbreviations: `Img`<br>
+Parameters:<br>
+- The name of the Image to use
+  - To reference an image, you must first add it to `MGDesktop.NamedRegions` via `MGDesktop.AddNamedRegion(NamedTextureRegion)`
+- [Optional] The target dimensions of the Image, specified as 2 consecutive integers separated by either a comma, space, or `x`
+  - Example: "64x32", "64 32", "64,32" (Width=64px, Height=32px)
+  - If parameter is not specified, the texture is rendered using the width/height of the `NamedTextureRegion` that is being referenced.
+
+Example: `[Image=SkullAndCrossbones 16x16] There is a 16x16 icon left of this text, and a 32x16 stretched icon to the right [img=SkullAndCrossbones 32x16]`<br>
+Remarks: The lineheight of a line containing 1 or more images is given by Max(TextHeight, ImageHeight). The content of a line is positioned based on the TextBlock's `VerticalContentAlignment` (Default=Center). If target width/height is specified, the texture is stretched/compressed to fit that space (non-uniform stretching, aspect-ratio is not preserved)
+
+![image](https://user-images.githubusercontent.com/9426230/209585206-e2c851ca-c96b-4c2c-a9d7-b473ff1ed834.png)
+
+```c#
+//  In order to reference an image by a string key, we must add the image to the MGDesktop instance
+MGDesktop Desktop = ...;
+Texture2D Texture = Content.Load<Texture2D>("Foo");
+Desktop.AddNamedTexture("Foo", Texture);
+//  This allows us to reference an image named "Bar", which is rendered using 64,64,32,32 SourceRect of the Foo texture.
+Desktop.AddNamedRegion(new NamedTextureRegion("Foo", "Bar", new Rectangle(64,64,32,32), Color.White));
+
+...
+
+MGTextBlock TextBlock = new(Window, "[Image=Bar] TextBlock with inlined image");
+```
