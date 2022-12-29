@@ -56,9 +56,139 @@ Window1.WindowStyle = WindowStyle.None;
 Window1.ApplySizeToContent(SizeToContent.Height, 0, 0);
 ```
 
+# Box Model
+
+MGUI controls _mostly_ adhere to the [Box Model](https://www.w3schools.com/css/css_boxmodel.asp) (except not all elements have a `Border`)
+
+![box model1](https://user-images.githubusercontent.com/9426230/209903043-5e7d22e5-8858-4ed0-8bbb-bae3eb4d0244.png)
+
+- `Margin` is empty space reserved outside of the bounds an element draws itself to
+- `Padding` is empty space reserved inside the bounds an element draws itself to, but outside the bounds of the element's `Content`
+
+For layout purposes (I.E. measuring how much space an element requires), an element's bounds is Margin+Border+Padding+Content. For rendering purposes (I.E. actually drawing the element), an element's bounds is Border+Padding+Content. The `Background` of an element spans Padding+Content.
+
+Most elements, but not all, have a `Border` built-in to them. If you wish to have a `Border` around an element that doesn't have a built-in `Border`, just wrap it inside of a `Border`:
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <Border BorderBrush="Turquoise" BorderThickness="2" Background="Gray">
+        <CheckBox Content="CheckBoxes don't have a built-in Border" />
+    </Border>
+</Window>
+```
+![border1](https://user-images.githubusercontent.com/9426230/209903371-1b26a676-5f17-4bc5-9c3e-988626e8e4e6.png)
+
+`Margin`, `Padding`, and `BorderThickness` are all of type: `Thickness`.<br>Thicknesses are commonly defined in XAML as a comma delimited string: "{_Left_}, {_Top_}, {_Right_}, {_Bottom_}", or "{_Left+Right_}, {_Top+Bottom_}", or "{_All_}"
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <Border BorderBrush="Green" BorderThickness="4, 7, 2, 10" Background="White" Width="50" Height="50" />
+</Window>
+```
+![border2](https://user-images.githubusercontent.com/9426230/209904055-b9a86781-6a35-4f72-baa6-cd54d0d928ed.png) Left is 4px, Top is 7px, Right is 2px, Bottom is 10px
+
+# Size and Alignment
+
+All elements expose these common properties for sizing:
+
+| Type | Property | Description |
+| ---- | -------- | ----------- |
+| int? | `MinWidth` / `MinHeight` | Min Width/Height in pixels, does not include `Margin`. 0 if null |
+| int? | `MaxWidth` / `MaxHeight` | Max Width/Height in pixels, does not include `Margin`. `int.MaxValue` if null |
+| int? | `PreferredWidth` / `PreferredHeight` | Desired Width/Height in pixels, does not include `Margin`.<br>If null, element is dynamically sized to be just big enough to draw itself and its `Content`<br>This value is clamped to the range [`MinWidth`, `MaxWidth`] or [`MinHeight`, `MaxHeight`] when possible |
+| int | `ActualWidth` / `ActualHeight` | Readonly. The actual Width/Height in pixels, does not include `Margin`.<br>This value isn't updated immediately when changing size-related properties.<br>It's updated the next time the layout of the element is recalculated, during an Update tick |
+
+All elements expose these common properties for alignment:
+
+| Type | Property |
+| ---- | -------- |
+| HorizontalAlignment | `HorizontalAlignment` |
+| HorizontalAlignment | `HorizontalContentAlignment` |
+| VerticalAlignment | `VerticalAlignment` |
+| VerticalAlignment | `VerticalContentAlignment` |
+
+All alignment properties generally default to `Stretch`, meaning they will attempt to take up as much space as their parent allows them to.
+
+## Understanding Alignments
+
+To understand how space is allocated, let's walk through a simple example. Suppose you have a the following `Window`:
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Width="200" Height="100" 
+        Background="Cyan" Padding="6" IsUserResizable="False" IsTitleBarVisible="False"
+        BorderBrush="Gray" BorderThickness="2">
+    <Border BorderBrush="Red" BorderThickness="2" Background="Green" Padding="12">
+        <TextBlock Background="Orange" Text="Hello World" />
+    </Border>
+</Window>
+```
+![alignment1](https://user-images.githubusercontent.com/9426230/209905765-7419c6fb-8552-4b7d-91f1-50f5cd6f6702.png)
+
+The `Window` is explicitly sized with `Width="200"`, `Height="100"`.<br>The `Window` reserves 6px of `Padding` on each side, and 2px of `BorderThickness` on each side, leaving 184x84 leftover space.<br>Since the `Window's` `VerticalContentAlignment` and `HorizontalContentAlignment` both default to `Stretch`, the `Window` attempts to give all this remaining space to its `Content` (The `Border`).
+
+The `Border` has `VerticalAlignment` and `HorizontalAlignment` set to the default of `Stretch`, so the `Border` decides to consume all 184x84 space that its parent offers.<br>The `Border` reserves 12px `Padding` on each side, and 2px of `BorderThickness` on each side, leaving 156x56 leftover space.<br>Since the `Border's` `VerticalContentAlignment` and `HorizontalContentAlignment` both default to `Stretch`, the `Border` attempts to give all this remaining space to its `Content` (The `TextBlock`).
+
+The `TextBlock` has `VerticalAlignment` and `HorizontalAlignment` set to the default of `Stretch`, so the `TextBlock` decides to consume all 156x56 space that its parent offers.
+
+------------------
+
+Suppose we set the `Border's` `VerticalAlignment=Center`:
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Width="200" Height="100" 
+        Background="Cyan" Padding="6" IsUserResizable="False" IsTitleBarVisible="False"
+        BorderBrush="Gray" BorderThickness="2">
+    <Border VerticalAlignment="Center" BorderBrush="Red" BorderThickness="2" Background="Green" Padding="12">
+        <TextBlock Background="Orange" Text="Hello World" />
+    </Border>
+</Window>
+```
+![alignment2](https://user-images.githubusercontent.com/9426230/209906586-2a84203c-324b-4f6e-bed8-67ca5315eab2.png)
+
+Now the `Border` is still offered 184x84 by its parent (the `Window`), but decides to only consume 47px of Height because that's the minimum Height it needs to draw itself and its `Content`. Those 47px are taken from the center of the Rectangular bounding box it was offered.
+
+-------------
+
+Now try setting the `TextBlock's` `HorizontalAlignment=Right`:
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Left="200" Top="200" Width="200" Height="100" 
+        Background="Cyan" Padding="6" IsUserResizable="False" IsTitleBarVisible="False"
+        BorderBrush="Gray" BorderThickness="2">
+    <Border VerticalAlignment="Center" BorderBrush="Red" BorderThickness="2" Background="Green" Padding="12">
+        <TextBlock HorizontalAlignment="Right" Background="Orange" Text="Hello World" />
+    </Border>
+</Window>
+```
+![alignment3](https://user-images.githubusercontent.com/9426230/209906866-0aaec0d3-43f6-4329-8e2f-ac10396b3811.png)
+
+What if we also set the `Border's` `HorizontalContentAlignment=Left`?:
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Left="200" Top="200" Width="200" Height="100" 
+        Background="Cyan" Padding="6" IsUserResizable="False" IsTitleBarVisible="False"
+        BorderBrush="Gray" BorderThickness="2">
+    <Border VerticalAlignment="Center" HorizontalContentAlignment="Left" BorderBrush="Red" BorderThickness="2" Background="Green" Padding="12">
+        <TextBlock HorizontalAlignment="Right" Background="Orange" Text="Hello World" />
+    </Border>
+</Window>
+```
+![alignment4](https://user-images.githubusercontent.com/9426230/209906978-f6c66ea4-f821-4ec0-93f8-8f241ab98360.png)
+
+The `HorizontalContentAlignment` of the parent (`Border`) took precedence over the `HorizontalAlignment` of the child (`TextBlock`), so the child ends up aligned Left. In other words, the Horizontal positioning of the innermost child (`TextBlock`) is dependent on these properties, in this order:
+
+1. `Window's` `HorizontalContentAlignment`
+2. `Border's` `HorizontalAlignment`
+3. `Border's `HorizontalContentAlignment`
+4. `TextBlock's` `HorizontalAlignment`
+
+Because alignments are processed in top-down order.
+
 # Containers
 
-What if you wanted to put 2 `CheckBoxes` inside the `Window`? A `Window` can only have 1 element as its `Content`, so you'd need to wrap the `CheckBoxes` inside a container that supports multiple children.
+What if you wanted to put 2 `CheckBoxes` inside a `Window`? A `Window` can only have 1 element as its `Content`, so you'd need to wrap the `CheckBoxes` inside a container that supports multiple children.
 
 Each container defines its own rules for how it arranges its children. 
 
@@ -69,7 +199,7 @@ Each container defines its own rules for how it arranges its children.
 <sub>XAML:</sub>
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <StackPanel Orientation="Vertical" Background="MediumPurple">
         <CheckBox IsChecked="False">
             <TextBlock FontSize="9" Foreground="Black" Text="This CheckBox is unchecked" />
@@ -87,7 +217,7 @@ Each container defines its own rules for how it arranges its children.
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <StackPanel Orientation="Horizontal" Background="Red" Width="300" Height="100">
         <Border Background="Green" Content="This element requests 150px" Width="150" />
         <Border Background="Orange" Content="This element requests 100px" Width="100" />
@@ -107,7 +237,7 @@ If there isn't enough space for all the children, space is allocated first-come 
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <StackPanel Orientation="Horizontal" Background="Red" Width="220" Height="100">
         <Border Background="Green" Content="This element requests 150px" Width="150" />
         <Border Background="Orange" Content="This element requests 100px" Width="100" />
@@ -126,7 +256,7 @@ If you want a uniform padding between children, set `StackPanel.Spacing` to a no
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <StackPanel Orientation="Horizontal" Background="Red" Height="50" Spacing="20">
         <Border Background="Green" Content="1" Width="40" />
         <Border Background="Purple" Content="2" Width="40" />
@@ -143,7 +273,7 @@ If you want a uniform padding between children, set `StackPanel.Spacing` to a no
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <DockPanel Background="Red" Width="250" Height="120">
         <Border Dock="Left" Background="Green" Content="Docked Left" />
         <Border Dock="Top" Background="Purple" Content="Docked Top" />
@@ -156,7 +286,7 @@ If you want a uniform padding between children, set `StackPanel.Spacing` to a no
 If you don't want the last child to fill all remaining space, then just add a graphic-less dummy child to the end of the `DockPanel's` children:
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <DockPanel Background="Red" Width="250" Height="120">
         <Border Dock="Left" Background="Green" Content="Docked Left" />
         <Border Dock="Top" Background="Purple" Content="Docked Top" />
@@ -174,7 +304,7 @@ You can dock multiple children to the same edge:
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <DockPanel Background="Red" Width="250" Height="120">
         <Border Dock="Left" Background="Green" Content="Docked Left" />
         <Border Dock="Top" Background="Purple" Content="Docked Top #1" />
@@ -189,7 +319,7 @@ The space is allocated inwards. The first child to be docked to the edge will be
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <DockPanel Background="Red" Width="250" Height="120">
         <Border Dock="Top" Background="Purple" Content="Docked Top #1" />
         <Border Dock="Left" Background="Green" Content="Docked Left" />
@@ -213,7 +343,7 @@ Then the Orange Border fills all remaining unallocated width and height of the `
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <OverlayPanel Background="White" Width="200" Height="60">
         <Border Background="Orange" VerticalAlignment="Bottom" Content="First child" />
         <Border Background="Purple * 0.7" VerticalAlignment="Stretch" Content="Second child" />
@@ -230,7 +360,7 @@ You can also specify an `Offset` to apply to the children (Default value = `"0, 
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <OverlayPanel Background="Red" Width="200" Height="50">
         <Border Background="Purple" VerticalAlignment="Stretch" Content="First child" Offset="15, 3, 6, 25" />
         <Border Background="Orange" VerticalAlignment="Bottom" Content="Second child" Offset="5, 0, 12, 10" />
