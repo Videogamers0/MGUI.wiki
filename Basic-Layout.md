@@ -1,8 +1,8 @@
-This is a tutorial to get you started with arranging your UI. If you're already familiar with [WPF](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/?view=netdesktop-6.0), you probably already know everything this tutorial will explain.
+This is a tutorial to get you started with arranging your UI. If you're already familiar with [WPF](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/?view=netdesktop-6.0), you probably already know most of what this tutorial covers, since MGUI is heavily inspired by WPF and has many similar properties and functionality.
 
 -------------------
 
-### Getting Started
+# Getting Started
 
 UI's with MGUI are defined hierarchically. The `MGWindow` is the outermost node of the visual tree. Most controls have a `Content` property, allowing you to specify exactly 1 child node, and that child node could then have its own `Content`, resulting in a tree structure (visual tree).
 
@@ -56,17 +56,21 @@ Window1.WindowStyle = WindowStyle.None;
 Window1.ApplySizeToContent(SizeToContent.Height, 0, 0);
 ```
 
-### Containers
+# Containers
 
 What if you wanted to put 2 `CheckBoxes` inside the `Window`? A `Window` can only have 1 element as its `Content`, so you'd need to wrap the `CheckBoxes` inside a container that supports multiple children.
 
-Each container defines its own rules for how it arranges its children. The simplest container is a `StackPanel`, which arranges its children in order, either from Left to Right (`Orientation=Horizontal`) or Top to Bottom (`Orientation=Vertical`).
+Each container defines its own rules for how it arranges its children. 
+
+## StackPanel
+
+`StackPanels` arrange their children in order, either from Left to Right (`Orientation=Horizontal`) or Top to Bottom (`Orientation=Vertical`).
 
 <sub>XAML:</sub>
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
         Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
-    <StackPanel Orientation="Vertical" Background="Red * 0.2">
+    <StackPanel Orientation="Vertical" Background="MediumPurple">
         <CheckBox IsChecked="False">
             <TextBlock FontSize="9" Foreground="Black" Text="This CheckBox is unchecked" />
         </CheckBox>
@@ -79,4 +83,162 @@ Each container defines its own rules for how it arranges its children. The simpl
 
 ![window3](https://user-images.githubusercontent.com/9426230/209884893-3903e27b-853b-45a6-9026-c55fa06ac73f.png)
 
-TODO: Documentation
+`StackPanels` only allocate as much space as is requested to the children. They make no guarantee that the children will fill all of the `StackPanel's` available space.
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <StackPanel Orientation="Horizontal" Background="Red" Width="300" Height="100">
+        <Border Background="Green" Content="This element requests 150px" Width="150" />
+        <Border Background="Orange" Content="This element requests 100px" Width="100" />
+    </StackPanel>
+</Window>
+```
+![window5](https://user-images.githubusercontent.com/9426230/209892002-c203e123-bff8-4c56-af35-d12fc9fe80c3.png)
+
+<sub>StackPanel Width=300<br>
+StackPanel Remaining Width to allocate=300<br>
+1st child requests 150, receives 150<br>
+StackPanel Remaining Width to allocate=300-150=150<br>
+2nd child requests 100, receives 100<br>
+StackPanel Remaining Width to allocate=150-100=50, no children receive this Width</sub>
+
+If there isn't enough space for all the children, space is allocated first-come first-serve until it runs out.
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <StackPanel Orientation="Horizontal" Background="Red" Width="220" Height="100">
+        <Border Background="Green" Content="This element requests 150px" Width="150" />
+        <Border Background="Orange" Content="This element requests 100px" Width="100" />
+    </StackPanel>
+</Window>
+```
+![window4](https://user-images.githubusercontent.com/9426230/209891855-025f2cc4-36d5-42ac-bd79-03b638907aa4.png)
+
+<sub>StackPanel Width=220<br>
+StackPanel Remaining Width to allocate=220<br>
+1st child requests 150, receives 150<br>
+StackPanel Remaining Width to allocate=220-150=70<br>
+2nd child requests 100, receives 70</sub>
+
+If you want a uniform padding between children, set `StackPanel.Spacing` to a non-zero value.
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <StackPanel Orientation="Horizontal" Background="Red" Height="50" Spacing="20">
+        <Border Background="Green" Content="1" Width="40" />
+        <Border Background="Purple" Content="2" Width="40" />
+        <Border Background="Brown" Content="3" Width="40" />
+        <Border Background="Magenta" Content="4" Width="40" />
+    </StackPanel>
+</Window>
+```
+![window6](https://user-images.githubusercontent.com/9426230/209892313-6a3d6f66-0ac5-4db8-a49d-331dbc9b33d3.png)
+
+## DockPanel
+
+`DockPanels` arrange their children by 'docking' them to an edge (Left, Top, Right, or Bottom). Use the `Dock` property to specify which edge the child should be anchored to. The last child is given all the remaining space, effectively ignoring its `Dock` value.
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <DockPanel Background="Red" Width="250" Height="120">
+        <Border Dock="Left" Background="Green" Content="Docked Left" />
+        <Border Dock="Top" Background="Purple" Content="Docked Top" />
+        <Border Dock="Bottom" Background="Orange" Content="Docked Bottom but is last child, spans all remaining space" />
+    </DockPanel>
+</Window>
+```
+![dockpanel1](https://user-images.githubusercontent.com/9426230/209892656-3e111d86-3786-4c96-bda8-4bb253951cc3.png)
+
+If you don't want the last child to fill all remaining space, then just add a graphic-less dummy child to the end of the `DockPanel's` children:
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <DockPanel Background="Red" Width="250" Height="120">
+        <Border Dock="Left" Background="Green" Content="Docked Left" />
+        <Border Dock="Top" Background="Purple" Content="Docked Top" />
+        <Border Dock="Bottom" Background="Orange" Content="Docked Bottom" />
+        
+        <!-- This element has no graphics, it's just here to fill all remaining space of the DockPanel -->
+        <!-- We could also use a Border with BorderThickness=0, Background=Transparent, or a ContentPresenter with Background=Transparent etc -->
+        <Spacer />
+    </DockPanel>
+</Window>
+```
+![dockpanel4](https://user-images.githubusercontent.com/9426230/209893562-21af6870-0780-4464-a574-5285b54d908c.png)
+
+You can dock multiple children to the same edge:
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <DockPanel Background="Red" Width="250" Height="120">
+        <Border Dock="Left" Background="Green" Content="Docked Left" />
+        <Border Dock="Top" Background="Purple" Content="Docked Top #1" />
+        <Border Dock="Top" Background="Magenta" Content="Docked Top #2" />
+        <Border Dock="Bottom" Background="Orange" Content="Last child" />
+    </DockPanel>
+</Window>
+```
+![dockpanel2](https://user-images.githubusercontent.com/9426230/209892819-1af6bd34-df53-4e88-8f6a-516b66f55dfa.png)
+
+The space is allocated inwards. The first child to be docked to the edge will be closer to the outermost edge of the entire `DockPanel`. Space is also allocated in first-come first-serve order. Try docking multiple children to the same edge, but don't add those children to the `DockPanel` consecutively:
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <DockPanel Background="Red" Width="250" Height="120">
+        <Border Dock="Top" Background="Purple" Content="Docked Top #1" />
+        <Border Dock="Left" Background="Green" Content="Docked Left" />
+        <Border Dock="Top" Background="Magenta" Content="Docked Top #2" />
+        <Border Dock="Bottom" Background="Orange" Content="Last child" />
+    </DockPanel>
+</Window>
+```
+![dockpanel3](https://user-images.githubusercontent.com/9426230/209893026-afc37366-218d-4201-9a84-ccfbe5263e05.png)
+
+<sub>The Purple Border is docked to the top first, receiving the remaining unallocated width of the `DockPanel`, and just as much height as it needed.<br>
+Then the Green Border is docked to the left, receiving the remaining unallocated height of the `DockPanel`, and just as much width as it needed.<br>
+Then the Magenta Border is docked to the top, receiving the remaining unallocated width of the `DockPanel`, and just as much height as it needed.<br>
+Then the Orange Border fills all remaining unallocated width and height of the `DockPanel`, because it is the last child.</sub>
+
+## OverlayPanel
+
+`OverlayPanels` arrange their children on top of each other. Children are drawn in the order they were added to the `OverlayPanel`, so the last child will appear on top of every other child.
+
+(Tip: You can easily specify Alpha transparency in XAML by multiplying a color by a decimal value, such as `Background="Purple * 0.7"`)
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <OverlayPanel Background="White" Width="200" Height="60">
+        <Border Background="Orange" VerticalAlignment="Bottom" Content="First child" />
+        <Border Background="Purple * 0.7" VerticalAlignment="Stretch" Content="Second child" />
+    </OverlayPanel>
+</Window>
+```
+![overlay1](https://user-images.githubusercontent.com/9426230/209893992-ab2dd480-fb27-46cc-93de-ff7d5d65a490.png)
+
+If we swapped the order of the children, we'd get:
+
+![overlay2](https://user-images.githubusercontent.com/9426230/209894104-0440c4e7-b8d3-479d-b980-00e5bad0ca9a.png)
+
+You can also specify an `Offset` to apply to the children (Default value = `"0, 0, 0, 0"` (Left, Top, Right, Bottom))
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Background="White" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <OverlayPanel Background="Red" Width="200" Height="50">
+        <Border Background="Purple" VerticalAlignment="Stretch" Content="First child" Offset="15, 3, 6, 25" />
+        <Border Background="Orange" VerticalAlignment="Bottom" Content="Second child" Offset="5, 0, 12, 10" />
+    </OverlayPanel>
+</Window>
+```
+![overlay3](https://user-images.githubusercontent.com/9426230/209894320-e686b8bc-9132-40cf-8f02-a77d6f71bf03.png)
+
+## Grid
+
+TODO: Documentation coming soon... probably
