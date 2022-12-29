@@ -30,14 +30,10 @@ Window1.SetContent(CheckBox);
 
 Oftentimes you won't want the window to actually look like a window, and will instead just use it as an blank slate for your UI content. This can be achieved manually by doing things like hiding the title bar, setting the Padding and BorderThickness to 0, setting the Background to Transparent etc, or by setting `MGWindow.WindowStyle=WindowStyle.None`:
 
-![window2](https://user-images.githubusercontent.com/9426230/209882901-2eee6eb1-951b-439c-838a-9d7b2115d742.png)
-
-(The background of the Window is Transparent. In this example it's just using Color.CornflowerBlue as that's what the screen was cleared with before drawing the UI)
-
 <sub>XAML:</sub>
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Width="220" Background="White" SizeToContent="Height" WindowStyle="None">
+        Width="220" SizeToContent="Height" WindowStyle="None">
     <CheckBox IsChecked="True">
         <TextBlock FontSize="9" Foreground="Black" Text="The CheckBox is the Window's Content, and this TextBlock is the CheckBox's Content" />
     </CheckBox>
@@ -47,7 +43,6 @@ Oftentimes you won't want the window to actually look like a window, and will in
 <sub>c#:</sub>
 ```c#
 MGWindow Window1 = new(Desktop, 0, 0, 220, 100);
-Window1.BackgroundBrush.NormalValue = SolidFillBrushes.White;
 MGCheckBox CheckBox = new(Window1, true);
 MGTextBlock Text = new(Window1, "The CheckBox is the Window's Content, and this TextBlock is the CheckBox's Content", Color.Black, 9);
 CheckBox.SetContent(Text);
@@ -55,6 +50,9 @@ Window1.SetContent(CheckBox);
 Window1.WindowStyle = WindowStyle.None;
 Window1.ApplySizeToContent(SizeToContent.Height, 0, 0);
 ```
+![window2](https://user-images.githubusercontent.com/9426230/209882901-2eee6eb1-951b-439c-838a-9d7b2115d742.png)
+
+(The background of the Window is Transparent. In this example it's just using Color.CornflowerBlue as that's what the screen was cleared with before drawing the UI)
 
 # Box Model
 
@@ -109,7 +107,7 @@ All elements expose these common properties for alignment:
 | VerticalAlignment | `VerticalAlignment` |
 | VerticalAlignment | `VerticalContentAlignment` |
 
-All alignment properties generally default to `Stretch`, meaning they will attempt to take up as much space as their parent allows them to.
+All alignment properties default to `Stretch`, meaning they will attempt to give as much space as possible to their child, and attempt to take up as much space as their parent offers.
 
 ## Understanding Alignments
 
