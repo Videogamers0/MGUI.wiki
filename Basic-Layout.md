@@ -113,7 +113,7 @@ All alignment properties generally default to `Stretch`, meaning they will attem
 
 ## Understanding Alignments
 
-To understand how space is allocated, let's walk through a simple example. Suppose you have a the following `Window`:
+To understand how space is allocated, let's walk through a simple example. Suppose you have the following `Window`:
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
         Width="200" Height="100" 
@@ -181,7 +181,7 @@ The `HorizontalContentAlignment` of the parent (`Border`) took precedence over t
 
 1. `Window's` `HorizontalContentAlignment`
 2. `Border's` `HorizontalAlignment`
-3. `Border's `HorizontalContentAlignment`
+3. `Border's` `HorizontalContentAlignment`
 4. `TextBlock's` `HorizontalAlignment`
 
 Because alignments are processed in top-down order.
