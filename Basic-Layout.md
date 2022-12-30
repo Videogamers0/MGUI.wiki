@@ -54,6 +54,33 @@ Window1.ApplySizeToContent(SizeToContent.Height, 0, 0);
 
 (The background of the Window is Transparent. In this example it's just using Color.CornflowerBlue as that's what the screen was cleared with before drawing the UI)
 
+# Common Controls
+
+A control (also commonly referred to as an 'element') generally just refers to any class that represents a visible object in your user interface.
+
+The most commonly-used controls are:
+
+| Control | Example | Purpose |
+| ------- | ------- | ------- |
+| `Border` | ![controls2](https://user-images.githubusercontent.com/9426230/210031830-6c10a071-8c6c-47ff-956b-7c78919670c0.png) | Acts as an outline for arbitrary content |
+| `Button` | ![controls3](https://user-images.githubusercontent.com/9426230/210031971-69d914b8-df29-4a71-8e0b-0819b197b1cd.png) | Rectangular clickable shape that invokes some `Action` when clicked |
+| `CheckBox` | ![controls4](https://user-images.githubusercontent.com/9426230/210032428-a884af4c-24ee-4ffd-b237-d30b6c2237e2.gif) | A 2-state button that cycles through checked and unchecked states when clicked<br>Unlike `ToggleButton`, the `Content` of a `CheckBox` is placed outside of the checkable button |
+| `ComboBox` | ![controls5](https://user-images.githubusercontent.com/9426230/210032922-7db95e6e-9b34-417f-89e2-f154697399de.gif) | Sometimes called a 'Dropdown', 'Dropdown Box' Dropdown List' etc,<br>allows user to choose 1 value from a predefined list of values.<br>Value choices are displayed in a floating window that is contextually visible. |
+| `Image` | ![controls6](https://user-images.githubusercontent.com/9426230/210033036-e4790da3-b971-4a9c-8ac5-3e60b0da2fcd.png) | Draws a `Texture2D` |
+| `RadioButton` | | A 2-state button (like a `CheckBox`) that allows mutual exclusion.<br>Several `RadioButtons` are added to a `RadioButtonGroup` so that only 1 `RadioButton` may be checked at a time |
+| `ScrollViewer` | | Enables vertical and/or horizontal scrollbars around content that might require more space than is available |
+| `Slider` | | Draggable number-line to allow choosing a numeric value |
+| `TabControl` | | Hosts 0 to many `TabItems` |
+| `TabItem` | | A single tab within a `TabControl` |
+| `TextBlock` | | Renders Text content |
+| `TextBox` | | Allows user to input a text value |
+| `ToggleButton` | | A 2-state button that cycles through checked and unchecked states when clicked<br>Unlike `CheckBox`, the `Content` of a `ToggleButton` is placed directly inside the checkable button |
+| `ToolTip` | | Content that is attached to a parent, and is contextually visible when the parent is hovered by the mouse<br>`ToolTips` typically follow the mouse cursor (I.E. the top-left corner of the `ToolTip` is positioned where the mouse cursor is)
+| `Window` | ![controls1](https://user-images.githubusercontent.com/9426230/210030693-c6039f52-bb25-47db-899e-6e8b03a9a31f.png) | The outermost control that other content is placed upon, like a canvas to paint with your UI |
+
+
+
+
 # Box Model
 
 MGUI controls _mostly_ adhere to the [Box Model](https://www.w3schools.com/css/css_boxmodel.asp) (except not all elements have a `Border`)
