@@ -67,9 +67,9 @@ The most commonly-used controls are:
 | `CheckBox` | ![controls4](https://user-images.githubusercontent.com/9426230/210032428-a884af4c-24ee-4ffd-b237-d30b6c2237e2.gif) | A 2-state button that cycles through checked and unchecked states when clicked<br>Unlike `ToggleButton`, the `Content` of a `CheckBox` is placed outside of the checkable button |
 | `ComboBox` | ![controls5](https://user-images.githubusercontent.com/9426230/210032922-7db95e6e-9b34-417f-89e2-f154697399de.gif) | Sometimes called a 'Dropdown', 'Dropdown Box' Dropdown List' etc,<br>allows user to choose 1 value from a predefined list of values.<br>Value choices are displayed in a floating window that is contextually visible. |
 | `Image` | ![controls6](https://user-images.githubusercontent.com/9426230/210033036-e4790da3-b971-4a9c-8ac5-3e60b0da2fcd.png) | Draws a `Texture2D` |
-| `RadioButton` | | A 2-state button (like a `CheckBox`) that allows mutual exclusion.<br>Several `RadioButtons` are added to a `RadioButtonGroup` so that only 1 `RadioButton` may be checked at a time |
-| `ScrollViewer` | | Enables vertical and/or horizontal scrollbars around content that might require more space than is available |
-| `Slider` | | Draggable number-line to allow choosing a numeric value |
+| `RadioButton` | ![controls6](https://user-images.githubusercontent.com/9426230/210033365-4afe45ef-5840-4306-b868-d8624516c019.gif) | A 2-state button (like a `CheckBox`) that allows mutual exclusion.<br>Several `RadioButtons` are added to a `RadioButtonGroup` so that only 1 `RadioButton` may be checked at a time |
+| `ScrollViewer` | ![controls7](https://user-images.githubusercontent.com/9426230/210033870-c2fbc2b1-a3f4-4c3e-86f0-0bb434e7a4dd.gif) | Enables vertical and/or horizontal scrollbars around content that might require more space than is available |
+| `Slider` | ![controls8](https://user-images.githubusercontent.com/9426230/210034127-3481f00a-856b-4316-89ae-ee757b164756.gif) | Draggable number-line to allow choosing a numeric value |
 | `TabControl` | | Hosts 0 to many `TabItems` |
 | `TabItem` | | A single tab within a `TabControl` |
 | `TextBlock` | | Renders Text content |
