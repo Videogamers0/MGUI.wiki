@@ -70,16 +70,13 @@ The most commonly-used controls are:
 | `RadioButton` | ![controls6](https://user-images.githubusercontent.com/9426230/210033365-4afe45ef-5840-4306-b868-d8624516c019.gif) | A 2-state button (like a `CheckBox`) that allows mutual exclusion.<br>Several `RadioButtons` are added to a `RadioButtonGroup` so that only 1 `RadioButton` may be checked at a time |
 | `ScrollViewer` | ![controls7](https://user-images.githubusercontent.com/9426230/210033870-c2fbc2b1-a3f4-4c3e-86f0-0bb434e7a4dd.gif) | Enables vertical and/or horizontal scrollbars around content that might require more space than is available |
 | `Slider` | ![controls8](https://user-images.githubusercontent.com/9426230/210034127-3481f00a-856b-4316-89ae-ee757b164756.gif) | Draggable number-line to allow choosing a numeric value |
-| `TabControl` | | Hosts 0 to many `TabItems` |
+| `TabControl` | ![controls9](https://user-images.githubusercontent.com/9426230/210043508-e6e849e6-b1f9-472b-b545-a0703b2b1028.gif) | Hosts 0 to many `TabItems` |
 | `TabItem` | | A single tab within a `TabControl` |
-| `TextBlock` | | Renders Text content |
-| `TextBox` | | Allows user to input a text value |
-| `ToggleButton` | | A 2-state button that cycles through checked and unchecked states when clicked<br>Unlike `CheckBox`, the `Content` of a `ToggleButton` is placed directly inside the checkable button |
-| `ToolTip` | | Content that is attached to a parent, and is contextually visible when the parent is hovered by the mouse<br>`ToolTips` typically follow the mouse cursor (I.E. the top-left corner of the `ToolTip` is positioned where the mouse cursor is)
+| `TextBlock` | ![controls10](https://user-images.githubusercontent.com/9426230/210043511-6b206a18-2e41-4b0b-8cb4-37a961e8bee6.png) | Renders Text content<br>[Supported markdown can be found here](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting) |
+| `TextBox` | ![controls11](https://user-images.githubusercontent.com/9426230/210043976-f79c4211-bb36-4219-a02f-e57f324921b0.gif) | Allows user to input a text value |
+| `ToggleButton` | ![controls12](https://user-images.githubusercontent.com/9426230/210044626-b24962cf-2d7d-479d-aff0-e1bbbec6d4b9.gif) | A 2-state button that cycles through checked and unchecked states when clicked<br>Unlike `CheckBox`, the `Content` of a `ToggleButton` is placed directly inside the checkable button |
+| `ToolTip` | ![controls13](https://user-images.githubusercontent.com/9426230/210046818-e78a0158-87f7-437a-8690-79e79d368f67.gif) | Content that is attached to a parent, and is contextually visible when the parent is hovered by the mouse<br>`ToolTips` typically follow the mouse cursor (I.E. the top-left corner of the `ToolTip` is positioned where the mouse cursor is)
 | `Window` | ![controls1](https://user-images.githubusercontent.com/9426230/210030693-c6039f52-bb25-47db-899e-6e8b03a9a31f.png) | The outermost control that other content is placed upon, like a canvas to paint with your UI |
-
-
-
 
 # Box Model
 
