@@ -7,7 +7,7 @@ TextBlocks support the following markdown:
 | [[Underline]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#underline) | | [Underline] |
 | [[Opacity={value}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#opacity) | must be a positive float value.<br>1.0=fully opaque, 0.0=fully transparent | [Opacity=0.8] |
 | [[Color={color}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#color) | color must be parsable via [ColorTranslator.FromHtml(...)](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.colortranslator.fromhtml?source=recommendations&view=net-7.0) | [Color=Red]<br>[Color=#daa520]<br>[Color=#ffdaa520] |
-| [[Background={color}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#background) | color must be parsable via [ColorTranslator.FromHtml(...)](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.colortranslator.fromhtml?source=recommendations&view=net-7.0) | [Background=Red]<br>[Background=#daa520]<br>[Background=#ffdaa520] |
+| [[Background={brush} {padding}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#background) | brush must be in the format [described here](https://github.com/Videogamers0/MGUI/wiki/XAML#ifillbrush)<br>padding is optional (Defaults to 0) | [Background=Red]<br>[Background=#daa520]<br>[Background=#ffdaa520]<br>[Background=Navy\|Blue 1,2,1,4] |
 | [[Shadow={color} {xOffset} {yOffset}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#shadow) | color must be parsable via [ColorTranslator.FromHtml(...)](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.colortranslator.fromhtml?source=recommendations&view=net-7.0)<br>offsets must be integer values (can be negative)<br>positive Y offset moves shadow downwards<br>offsets are optional (Defaults to 1,1) | [Shadow=Red]<br>[Shadow=Red -1 1]<br>[Shadow=#ffdaa520 2 2] |
 | [[Image={name} {width} {height}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#image) | name must exist in `MGDesktop.NamedRegions`<br>dimensions must be positive integer values<br>dimensions are optional (defaults to entire size of referenced texture region)<br>dimensions can be separated by ` `, `,`, or `x` | [Image=ArrowRightGreen]<br>[Image=ArrowRightGreen 24 16]<br>[Image=ArrowRightGreen 24,16]<br>[Image=ArrowRightGreen 24x16] |
 | [[ToolTip={name}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#tooltip) | name must exist in `MGWindow.NamedToolTips` | [ToolTip=PosionDescription] |
@@ -90,11 +90,15 @@ Remarks: Values are stored on a stack. A closing tag reverts to the previous unc
 
 Code: `Background`<br>
 Abbreviations: `BG`<br>
-Parameters: The HTML Color name or Hex color value<br>
-Example: `No background. [Background=Yellow]Yellow Background[/bg], [Background=#00AA00]Green Background, [Background=Purple]Purple Background, [/background] Back to Green, [/bg] Back to none`<br>
-Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed background color, rather than reverting back the default background of `Color.Transparent`. Backgrounds are only rendered to the extents of the associated text. If, for example, the Text is vertically-centered in a TextBlock that is taller than the Text content, or if the TextBlock has non-zero Padding, then the Background color wouldn't span the entire TextBlock's height. Backgrounds are affected by `Opacity` formatting codes.
+Parameters:<br>
+- The IFillBrush to fill the background region with. Usually a single Color such as "Green" or "#FF00FF00" but you can use multiple colors to specify a gradient fill brush ([more info here](https://github.com/Videogamers0/MGUI/wiki/XAML#ifillbrush))
+- [Optional] A Thickness Padding. Positive Thickness makes the Background region larger, Negative Thickness makes it smaller (Default=0)
+  - Thickness should consist of comma-delimited integers. EX: "4" = 4px padding on each side. "4,2" = 4px padding on left+right, 2px on top+bottom. "4,2,1,3" = 4px left, 2px top, 1px right, 3px bottom
 
-![background](https://user-images.githubusercontent.com/9426230/209583853-75c3228c-dbea-4eba-b9a9-ec6c3b796052.png)
+Example: `No background. [Background=Yellow]Yellow BG[/bg], [Background=#00AA00|GreenYellow]Green gradient BG, [Background=Purple -3,3,1,4]Purple BG with padding, [/background] Back to Green, [/bg] Back to none`<br>
+Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed background color, rather than reverting back the default background of `Color.Transparent`. Backgrounds are only rendered to the extents of the associated text. If, for example, the Text is vertically-centered in a TextBlock that is taller than the Text content, or if the TextBlock has non-zero Padding, then the Background color wouldn't span the entire TextBlock's height. Backgrounds do NOT consume space on the UI's layout; if the padding parameter is set to a large enough value, the background could end up outside the bounds of the TextBlock, which may result in parts of the background being clipped (If `MGTextBlock.ClipToBounds=true`). Backgrounds are affected by `Opacity` formatting codes.
+
+![background1](https://user-images.githubusercontent.com/9426230/210119593-c3253e14-3860-4f4d-addf-1de14de201b0.png)
 
 ### Shadow
 
