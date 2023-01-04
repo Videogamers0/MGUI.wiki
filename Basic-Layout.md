@@ -135,6 +135,8 @@ All alignment properties default to `Stretch`, meaning they will attempt to give
 
 ## Understanding Alignments
 
+Content alignments (`HorizontalContentAlignment` / `VerticalContentAlignment`) determine what space an element offers to its children.<br>Regular alignments (`HorizontalAlignment` / `VerticalAlignment`) determine what space an element consumes from what its parent offers.<br>Alignments are processed top-down, starting from the root-level `Window` element.
+
 To understand how space is allocated, let's walk through a simple example. Suppose you have the following `Window`:
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
