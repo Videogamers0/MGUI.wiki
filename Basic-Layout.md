@@ -399,9 +399,9 @@ If you want more control over the ordering of the children, you can specify a `Z
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
         MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
     <OverlayPanel Background="Red" Width="200" Height="50">
-        <Border Background="Purple" VerticalAlignment="Stretch" Content="First child" Offset="15, 3, 62, 25" ZIndex="0" />
-        <Border Background="Orange" VerticalAlignment="Bottom" Content="Second child" Offset="5, 0, 50, 10" ZIndex="10" />
-        <Border Background="Green" VerticalAlignment="Stretch" Content="Third child" Offset="120, 10, 4, 18" ZIndex="-10" />
+        <Border Background="Purple" Content="First child" Offset="15, 3, 62, 25" ZIndex="0.01" />
+        <Border Background="Orange" Content="Second child" Offset="5, 0, 50, 10" ZIndex="10" VerticalAlignment="Bottom" />
+        <Border Background="Green" Content="Third child" Offset="120, 10, 4, 18" ZIndex="-10" />
     </OverlayPanel>
 </Window>
 ```
