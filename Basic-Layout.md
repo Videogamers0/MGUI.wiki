@@ -361,7 +361,7 @@ Then the Orange Border fills all remaining unallocated width and height of the `
 
 ## OverlayPanel
 
-`OverlayPanels` arrange their children on top of each other. Children are drawn in the order they were added to the `OverlayPanel`, so the last child will appear on top of every other child.
+`OverlayPanels` arrange their children on top of each other. Children are drawn in ascending order of their `ZIndex` values, or in the order they were added to the `OverlayPanel` if no `ZIndex` is specified.
 
 (Tip: You can easily specify Alpha transparency in XAML by multiplying a color by a decimal value, such as `Background="Purple * 0.7"`)
 
@@ -392,6 +392,25 @@ You can also specify an `Offset` to apply to the children (Default value = `"0, 
 </Window>
 ```
 ![overlay3](https://user-images.githubusercontent.com/9426230/209894320-e686b8bc-9132-40cf-8f02-a77d6f71bf03.png)
+
+If you want more control over the ordering of the children, you can specify a `ZIndex` value on each child.
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <OverlayPanel Background="Red" Width="200" Height="50">
+        <Border Background="Purple" VerticalAlignment="Stretch" Content="First child" Offset="15, 3, 62, 25" ZIndex="0" />
+        <Border Background="Orange" VerticalAlignment="Bottom" Content="Second child" Offset="5, 0, 50, 10" ZIndex="10" />
+        <Border Background="Green" VerticalAlignment="Stretch" Content="Third child" Offset="120, 10, 4, 18" ZIndex="-10" />
+    </OverlayPanel>
+</Window>
+```
+
+![overlay4](https://user-images.githubusercontent.com/9426230/210911988-33365981-e370-43e3-ac6e-e1ad3ebc20b2.png)
+
+Even though the Green `Border` is added last, it appears underneath the other children because it has the lowest `ZIndex` value. (Children without a `ZIndex` are rendered first. If multiple children have the same `ZIndex`, ordering is based on the order the child was added to the panel)
+
+
 
 ## Grid
 
