@@ -125,7 +125,7 @@ Parameters:<br>
   - Example: "64x32", "64 32", "64,32" (Width=64px, Height=32px)
   - If parameter is not specified, the texture is rendered using the width/height of the `NamedTextureRegion` that is being referenced.
 
-Example: `[Image=SkullAndCrossbones 16x16] There is a 16x16 icon left of this text, and a 24x32 stretched icon to the right [img=SkullAndCrossbones 32x16]`<br>
+Example: `[Image=SkullAndCrossbones 16x16] There is a 16x16 icon left of this text, and a 24x32 stretched icon to the right [img=SkullAndCrossbones 24x32]`<br>
 Remarks: The lineheight of a line containing 1 or more images is given by Max(TextHeight, ImageHeight). The content of a line is positioned based on the TextBlock's `VerticalContentAlignment` (Default=Center). If target width/height is specified, the texture is stretched/compressed to fit that space (non-uniform stretching, aspect-ratio is not preserved)
 
 ![image](https://user-images.githubusercontent.com/9426230/209585206-e2c851ca-c96b-4c2c-a9d7-b473ff1ed834.png)
