@@ -414,7 +414,7 @@ Even though the Green `Border` is added last, it appears underneath the other ch
 
 ## Grid
 
-`Grids` arrange their children according to the row+column (cell) they're placed in. You must configure at least one `RowDefinition` and at least one `ColumnDefinition`. These definitions define sizing constraints that are used to arrange the cells' contents.
+`Grids` arrange their children according to the row+column (cell) they're placed in. You must configure at least one `RowDefinition` and at least one `ColumnDefinition`. These definitions define sizing constraints that are used to arrange the cells' contents. Then you must specify the `Row` and `Column` zero-based index that each child resides in.
 
 ### Definitions
 
