@@ -526,7 +526,7 @@ The `Grid` is explicitly set to `Height="300"`. It contains 3 `RowDefinitions`, 
 
 ### Alternative Syntax
 
-For convenience, you can also specify several `RowDefinitions` or `ColumnDefinitions` using a single string value that is parsed to a list of values, by utilizing the `RowLengths` and `ColumnLengths` string properties instead of the `Rows` and `Columns` List properties.
+For convenience, you can also specify several `RowDefinitions` or `ColumnDefinitions` using a single string value that is parsed to a list of values, by utilizing the `RowLengths` and `ColumnLengths` string properties instead of the `RowDefinitions` and `ColumnDefinitions` List properties.
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
@@ -539,8 +539,8 @@ For convenience, you can also specify several `RowDefinitions` or `ColumnDefinit
 </Window>
 ```
 
-Values are delimited by a comma, and can optionally contain Minimum/Maximum size constraints inside Brackets `[` `]`<br>
-- `RowLengths="*[,70],*,*[190,]"` means there will be 3 `RowDefinitions`:
+Values are delimited by a comma `,`, and can optionally contain Minimum/Maximum size constraints inside Brackets `[` `]`<br>
+- `RowLengths="*[,70],*,*[190,]"` parses to 3 `RowDefinitions`:
   - `*[,70]`
     - `Length="*"`, `MinHeight=null`, `MaxHeight="70"`
   - `*`
