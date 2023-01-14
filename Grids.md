@@ -291,8 +291,8 @@ Try setting `SelectionMode` to `Row`:
 
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
-        Left="200" Top="200" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
-    <Grid Width="500" Height="500" Background="LightGray" RowLengths="200[100,],16,*[100,]" ColumnLengths="*[100,],12,200[100,]">
+        MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <Grid Width="300" Height="250" Background="LightGray" RowLengths="150[80,],10,*[80,]" ColumnLengths="*[80,],12,180[80,]">
         <Border Row="0" Column="0" Background="Red" Content="Content of Cell=(0,0)" />
         <Border Row="2" Column="0" Background="Magenta" Content="Content of Cell=(2,0)" />
         <Border Row="0" Column="2" Background="Orange" Content="Content of Cell=(0,2)" />
@@ -303,6 +303,7 @@ Try setting `SelectionMode` to `Row`:
     </Grid>
 </Window>
 ```
-![grid12](https://user-images.githubusercontent.com/9426230/212444984-80a72eac-e237-442c-bb86-e193d28be419.gif)
+![grid12](https://user-images.githubusercontent.com/9426230/212445720-acd0337b-37ff-475b-a6df-ea0ffd588780.gif)
+
 
 It's common to have vertical `GridSplitters` span multiple rows via `RowSpan`, or horizontal `GridSplitters` span multiple columns via `ColumnSpan`). Also notice that the resizing still respected the `MinHeight` and `MinWidth` values applied to the rows and columns in the above example.
