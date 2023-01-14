@@ -305,4 +305,4 @@ Try setting `SelectionMode` to `Row`:
 ```
 ![grid12](https://user-images.githubusercontent.com/9426230/212444984-80a72eac-e237-442c-bb86-e193d28be419.gif)
 
-It's common to make vertical `GridSplitters` span multiple rows via `RowSpan`, or horizontal `GridSplitters` span multiple columns via `ColumnSpan`). Also notice that the resizing still respected the `MinHeight` and `MinWidth` values applied to the rows and columns in the above example.
+It's common to have vertical `GridSplitters` span multiple rows via `RowSpan`, or horizontal `GridSplitters` span multiple columns via `ColumnSpan`). Also notice that the resizing still respected the `MinHeight` and `MinWidth` values applied to the rows and columns in the above example.
