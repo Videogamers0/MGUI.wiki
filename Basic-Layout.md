@@ -676,7 +676,7 @@ Use the `SelectionMode`, `SelectionBackground`, `SelectionOverlay`, and `CanDese
 | ---- | -------- | ------ | ----------- |
 | `GridSelectionMode` | `SelectionMode` | `None`, `Row`, `Column`, `Cell` | Determines what type of selection the user may make by clicking within the `Grid`. |
 | `IFillBrush` | `SelectionBackground` | | A brush that is drawn _underneath_ selected cell(s). The content of the cell is drawn after this brush. |
-| `IFillBrush` | `SelectionOverlay` | | A brush that is drawn _overtop of_ selected cell(s). The content of the cell is drawn before this brush. |
+| `IFillBrush` | `SelectionOverlay` | | A brush that is drawn _overtop of_ selected cell(s). The content of the cell is drawn before this brush. This brush should typically have some transparency. |
 | bool | `CanDeselectByClickingSelectedCell` | | If true, user may click on a selected cell to set the `Grid's` `CurrentSelection` back to null. |
 | `GridSelection` | `CurrentSelection` | | Retrieves the current selection of the `Grid`, if any (can be null) |
 
@@ -699,8 +699,29 @@ Try setting `SelectionMode` to `Row`:
 
 ![grid11](https://user-images.githubusercontent.com/9426230/212442763-095bf90f-2ca4-49b7-b675-2fb55df441a8.gif)
 
+### GridSplitters
+
+`GridSplitters` can be placed within a `Grid`, allowing the user to click and drag them to dynamically resize the `Grid's` rows or columns.
+
+```xaml
+<Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
+        Left="200" Top="200" MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
+    <Grid Width="500" Height="500" Background="LightGray" RowLengths="200[100,],16,*[100,]" ColumnLengths="*[100,],12,200[100,]">
+        <Border Row="0" Column="0" Background="Red" Content="Content of Cell=(0,0)" />
+        <Border Row="2" Column="0" Background="Magenta" Content="Content of Cell=(2,0)" />
+        <Border Row="0" Column="2" Background="Orange" Content="Content of Cell=(0,2)" />
+        <Border Row="2" Column="2" Background="MediumPurple" Content="Content of Cell=(2,2)" />
+
+        <GridSplitter Row="1" Column="0" ColumnSpan="3" />
+        <GridSplitter Row="0" Column="1" RowSpan="3" />
+    </Grid>
+</Window>
+```
+![grid12](https://user-images.githubusercontent.com/9426230/212444984-80a72eac-e237-442c-bb86-e193d28be419.gif)
+
+It's common to make vertical `GridSplitters` span multiple rows via `RowSpan`, or horizontal `GridSplitters` span multiple columns via `ColumnSpan`). Also notice that the resizing still respected the `MinHeight` and `MinWidth` values applied to the rows and columns in the above example.
 
 
 
-
-TODO: GridSplitters. Other containers: HeaderedContentPresenter. UniformGrid.
+TODO: Other containers such as HeaderedContentPresenter and UniformGrid.
+More documentation coming soon... probably...
