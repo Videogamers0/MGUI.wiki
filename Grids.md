@@ -132,7 +132,7 @@ Values are delimited by a comma `,`, and can optionally contain Minimum/Maximum 
   - `*`
     - `Length="*"`, `MinHeight=null`, `MaxHeight=null`
   - `*[190,]`
-    - `Length="*"`, `MinHeight="190", `MaxHeight=null`
+    - `Length="*"`, `MinHeight="190"`, `MaxHeight=null`
 
 Complex example: `ColumnLengths="Auto[20,50],1.2*[,200],16px,60,*,1.5*[80,300]"`
 
