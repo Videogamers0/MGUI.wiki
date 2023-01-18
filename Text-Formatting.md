@@ -62,8 +62,8 @@ Remarks: Italic has no effect if the TextBlock is using a font that doesn't have
 Code: `Underline`<br>
 Abbreviations: `U`<br>
 Parameters:<br>
-- [Optional] The underline's Height, in pixels (positive integer value)
-- [Optional] Vertical offset, in pixels (integer value, can be negative). Positive value moves the underline downwards. A value of 0 means the underline will be drawn right at the bottom of the text it's anchored to.
+- [Optional] The underline's Height, in pixels (positive integer value, default=1)
+- [Optional] Vertical offset, in pixels (integer value, can be negative, default=0). Positive value moves the underline downwards. A value of 0 means the underline will be drawn right at the bottom of the text it's anchored to.
 - [Optional] The IFillBrush to fill the underline rectangular region with. Usually a single Color such as "Green" or "#FF00FF00" but you can use multiple colors to specify a gradient fill brush ([more info here](https://github.com/Videogamers0/MGUI/wiki/XAML#ifillbrush)). 
   - If not specified, the underline is drawn with the same color as the text it's anchored to.
 
