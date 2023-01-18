@@ -307,18 +307,14 @@ If you want a uniform padding between children, set `StackPanel.Spacing` to a no
 ```
 ![dockpanel1](https://user-images.githubusercontent.com/9426230/209892656-3e111d86-3786-4c96-bda8-4bb253951cc3.png)
 
-If you don't want the last child to fill all remaining space, then just add a graphic-less dummy child to the end of the `DockPanel's` children:
+If you don't want the last child to fill all remaining space, then set `LastChildFill=false`:
 ```xaml
 <Window xmlns="clr-namespace:MGUI.Core.UI.XAML;assembly=MGUI.Core"
         MinHeight="0" SizeToContent="WidthAndHeight" WindowStyle="None">
-    <DockPanel Background="Red" Width="250" Height="120">
+    <DockPanel Background="Red" Width="250" Height="120" LastChildFill="false">
         <Border Dock="Left" Background="Green" Content="Docked Left" />
         <Border Dock="Top" Background="Purple" Content="Docked Top" />
         <Border Dock="Bottom" Background="Orange" Content="Docked Bottom" />
-        
-        <!-- This element has no graphics, it's just here to fill all remaining space of the DockPanel -->
-        <!-- We could also use a Border with BorderThickness=0, Background=Transparent, or a ContentPresenter with Background=Transparent etc -->
-        <Spacer />
     </DockPanel>
 </Window>
 ```
