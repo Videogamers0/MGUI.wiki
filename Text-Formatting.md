@@ -4,7 +4,7 @@ TextBlocks support the following markdown:
 | ------ | ------- | -------- |
 | [[Bold]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#bold) | | [Bold] |
 | [[Italic]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#italic) | | [Italic] |
-| [[Underline]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#underline) | | [Underline] |
+| [[Underline={height} {offset} {brush}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#underline) | height must be a positive integer<br>offset must be an integer (can be negative)<br>positive offset moves underline downwards<br>brush must be in the format [described here](https://github.com/Videogamers0/MGUI/wiki/XAML#ifillbrush)<br><br>all parameters are optional (defaults to 1px height, 0px offset, and same brush as the `TextBlock's` current `Foreground` color) | [Underline]<br>[Underline=4]<br>[Underline=4 -2]<br>[Underline=4 -2 Red]<br>[Underline=4 -2 Red\|Orange] |
 | [[Opacity={value}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#opacity) | must be a positive float value.<br>1.0=fully opaque, 0.0=fully transparent | [Opacity=0.8] |
 | [[Color={color}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#color) | color must be parsable via [ColorTranslator.FromHtml(...)](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.colortranslator.fromhtml?source=recommendations&view=net-7.0) | [Color=Red]<br>[Color=#daa520]<br>[Color=#ffdaa520] |
 | [[Background={brush} {padding}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#background) | brush must be in the format [described here](https://github.com/Videogamers0/MGUI/wiki/XAML#ifillbrush)<br>padding is optional (Defaults to 0) | [Background=Red]<br>[Background=#daa520]<br>[Background=#ffdaa520]<br>[Background=Navy\|Blue 1,2,1,4] |
@@ -31,7 +31,7 @@ The second `[/Color]` closing tag closes the `[Color=Green]` tag.
 
 ---------------
 
-Bold, Italic, and Underline tags are not stored on a stack.
+Bold and Italic tags are not stored on a stack.
 
 ```xaml
 <TextBlock Background="LightGray" Padding="6,3" Foreground="Red"
@@ -61,10 +61,16 @@ Remarks: Italic has no effect if the TextBlock is using a font that doesn't have
 
 Code: `Underline`<br>
 Abbreviations: `U`<br>
-Example: `[Underline]This text is underlined,[/u] But this text isn't. [u]This text is underlined,[/underline] But this text isn't.`<br>
-Remarks: Underlines are rendered as a 1px solid horizontal line, using the same color as the foreground color of the underlined text. Underline colors are affected by `Opacity` formatting codes.
+Parameters:<br>
+- [Optional] The underline's Height, in pixels (positive integer value)
+- [Optional] Vertical offset, in pixels (integer value, can be negative). Positive value moves the underline downwards. A value of 0 means the underline will be drawn right at the bottom of the text it's anchored to.
+- [Optional] The IFillBrush to fill the underline rectangular region with. Usually a single Color such as "Green" or "#FF00FF00" but you can use multiple colors to specify a gradient fill brush ([more info here](https://github.com/Videogamers0/MGUI/wiki/XAML#ifillbrush)). 
+  - If not specified, the underline is drawn with the same color as the text it's anchored to.
 
-![underline](https://user-images.githubusercontent.com/9426230/209582615-446c81cf-b8b8-40b9-9433-95549e47717d.png)
+Example: `[Underline]This text [Color=Purple]has an underline[/Color] using the same color as the text.\n[Underline=3 0 Orange]This text has a 3px tall Orange underline.\n[Underline=3 -2 Green]Now it's [fg=Green]Green[/fg] and offsetted up by 2px.\n[/u]Now it's reverted to previous underline settings.[/u][/u]\nThis text has no underline.`<br>
+Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed underline, rather than reverting back the default underline of none. Underlines do NOT consume space on the UI's layout; if the offset parameter is set to a large enough value, the underline could end up outside the bounds of the TextBlock, which may result in parts of the underline being clipped (If `MGTextBlock.ClipToBounds=true`). Underlines are affected by `Opacity` formatting codes.
+
+![underline](https://user-images.githubusercontent.com/9426230/213096391-e18b722c-cc81-460b-b827-c464bdb6ef72.png)
 
 ### Opacity
 
