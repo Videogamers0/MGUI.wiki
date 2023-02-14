@@ -176,7 +176,7 @@ Window.AddNamedToolTip("Foo", SampleToolTip);
 
 ...
 
-MGTextBlock TextBlock = new(Window, "TextBlock with [ToolTip=Foo]ToolTip[/ToolTip] on a single word");
+MGTextBlock TextBlock = new(Window, "TextBlock with a [ToolTip=Foo]ToolTip[/ToolTip] on a single word");
 ```
 
 ### Action
@@ -197,7 +197,7 @@ MGDesktop Desktop = ...;
 MGWindow Window = new(Desktop, 0, 0, 500, 500);
 Desktop.Windows.Add(Window);
 
-//  This allows us to reference a ToolTip named "Foo"
+//  This allows us to reference an Action named "Foo"
 Window.AddNamedAction("Foo", 
     (source) => {
         if (source is MGTextBlock TextBlock)
