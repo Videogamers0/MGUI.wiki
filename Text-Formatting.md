@@ -9,9 +9,9 @@ TextBlocks support the following markdown:
 | [[Color={color}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#color) | color must be parsable via [ColorTranslator.FromHtml(...)](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.colortranslator.fromhtml?source=recommendations&view=net-7.0) | [Color=Red]<br>[Color=#daa520]<br>[Color=#ffdaa520] |
 | [[Background={brush} {padding}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#background) | brush must be in the format [described here](https://github.com/Videogamers0/MGUI/wiki/XAML#ifillbrush)<br>padding is optional (Defaults to 0) | [Background=Red]<br>[Background=#daa520]<br>[Background=#ffdaa520]<br>[Background=Navy\|Blue 1,2,1,4] |
 | [[Shadow={color} {xOffset} {yOffset}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#shadow) | color must be parsable via [ColorTranslator.FromHtml(...)](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.colortranslator.fromhtml?source=recommendations&view=net-7.0)<br>offsets must be integer values (can be negative)<br>positive Y offset moves shadow downwards<br>offsets are optional (Defaults to 1,1) | [Shadow=Red]<br>[Shadow=Red -1 1]<br>[Shadow=#ffdaa520 2 2] |
-| [[Image={name} {width} {height}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#image) | name must exist in `MGDesktop.NamedRegions`<br>dimensions must be positive integer values<br>dimensions are optional (defaults to entire size of referenced texture region)<br>dimensions can be separated by ` `, `,`, or `x` | [Image=ArrowRightGreen]<br>[Image=ArrowRightGreen 24 16]<br>[Image=ArrowRightGreen 24,16]<br>[Image=ArrowRightGreen 24x16] |
+| [[Image={name} {width} {height}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#image) | name must exist in `MGResources.Textures`<br>dimensions must be positive integer values<br>dimensions are optional (defaults to entire size of referenced texture region)<br>dimensions can be separated by ` `, `,`, or `x` | [Image=ArrowRightGreen]<br>[Image=ArrowRightGreen 24 16]<br>[Image=ArrowRightGreen 24,16]<br>[Image=ArrowRightGreen 24x16] |
 | [[ToolTip={name}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#tooltip) | name must exist in `MGWindow.NamedToolTips` | [ToolTip=PosionDescription] |
-| [[Action={name}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#action) | name must exist in `MGWindow.NamedActions` | [Action=OpenHomepage] |
+| [[Action={name}]](https://github.com/Videogamers0/MGUI/wiki/Text-Formatting#action) | name must exist in `MGResources.Commands` | [Action=OpenHomepage] |
 
 Formatting codes are case-insensitive. [Italic] is equivalent to [iTaLiC]
 
@@ -126,10 +126,10 @@ Code: `Image`<br>
 Abbreviations: `Img`<br>
 Parameters:<br>
 - The name of the Image to use
-  - To reference an image, you must first add it to `MGDesktop.NamedRegions` via `MGDesktop.AddNamedRegion(NamedTextureRegion)`
+  - To reference an image, you must first add it to `MGResources.Textures` via `MGResources.AddTexture(string Name, MGTextureData Data)`
 - [Optional] The target dimensions of the Image, specified as 2 consecutive integers separated by either a comma, space, or `x`
   - Example: "64x32", "64 32", "64,32" (Width=64px, Height=32px)
-  - If parameter is not specified, the texture is rendered using the width/height of the `NamedTextureRegion` that is being referenced.
+  - If parameter is not specified, the texture is rendered using the width/height of the `MGTextureData` that is being referenced.
 
 Example: `[Image=SkullAndCrossbones 16x16] There is a 16x16 icon left of this text, and a 24x32 stretched icon to the right [img=SkullAndCrossbones 24x32]`<br>
 Remarks: The lineheight of a line containing 1 or more images is given by Max(TextHeight, ImageHeight). The content of a line is positioned based on the TextBlock's `VerticalContentAlignment` (Default=Center). If target width/height is specified, the texture is stretched/compressed to fit that space (non-uniform stretching, aspect-ratio is not preserved)
@@ -137,13 +137,12 @@ Remarks: The lineheight of a line containing 1 or more images is given by Max(Te
 ![image](https://user-images.githubusercontent.com/9426230/209585206-e2c851ca-c96b-4c2c-a9d7-b473ff1ed834.png)
 
 ```c#
-//  In order to reference an image by a string key, we must add the image to the MGDesktop instance
+//  In order to reference an image by a string key, we must add the image to the MGResources instance
 MGDesktop Desktop = ...;
+MGResources Resources = Desktop.Resources;
 Texture2D Texture = Content.Load<Texture2D>("Foo");
-Desktop.AddNamedTexture("Foo", Texture);
-
-//  This allows us to reference an image named "Bar", which is rendered using 64,64,32,32 SourceRect of the Foo texture.
-Desktop.AddNamedRegion(new NamedTextureRegion("Foo", "Bar", new Rectangle(64,64,32,32), Color.White));
+//  This allows us to reference an image named "Bar", which is rendered using 64,64,32,32 SourceRect of the "Foo" texture
+Resources.AddTexture("Bar", new MGTextureData(Texture, new Rectangle(64,64,32,32)));
 
 ...
 
@@ -185,7 +184,7 @@ Actions are delegates that can be attached to specific content within a TextBloc
 
 Code: `Action`<br>
 Abbreviations: `Command`<br>
-Parameters: The name of the Action to use. To reference an Action, you must first add it to `MGWindow.NamedActions` via `MGWindow.AddNamedAction(string, Action<MGElement>)`<br>
+Parameters: The name of the Action to use. To reference an Action, you must first add it to `MGResources.Commands` via `MGResources.AddCommand(string, Action<MGElement>)`<br>
 Example: `[Action=Foo][Underline][Color=DarkBlue]Click Here[/Color][/Underline][/Action] to make this text Orange`<br>
 Remarks: Values are stored on a stack. A closing tag reverts to the previous unclosed Action, rather than reverting back the default value of no action. Actions can be applied to Text and/or inlined Image content. Actions are invoked during the MouseRelease event of the left mouse button. The input does not necessarily need to be a Click, as long as the released mouse position is overtop of the actionable content.
 
@@ -194,11 +193,12 @@ Remarks: Values are stored on a stack. A closing tag reverts to the previous unc
 ```c#
 //  In order to reference an Action by a string key, we must add the Action delegate to the MGWindow instance
 MGDesktop Desktop = ...;
+MGResources Resources = Desktop.Resources;
 MGWindow Window = new(Desktop, 0, 0, 500, 500);
 Desktop.Windows.Add(Window);
 
 //  This allows us to reference an Action named "Foo"
-Window.AddNamedAction("Foo", 
+Resources.AddCommand("Foo", 
     (source) => {
         if (source is MGTextBlock TextBlock)
             TextBlock.Foreground.NormalValue = Color.Orange;
