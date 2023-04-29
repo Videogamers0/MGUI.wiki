@@ -138,6 +138,7 @@ Remarks: The lineheight of a line containing 1 or more images is given by Max(Te
 
 ```c#
 //  In order to reference an image by a string key, we must add the image to the MGResources instance
+//  which is typically obtained from MGDesktop.Resources or MGElement.GetResources() (both return the same instance)
 MGDesktop Desktop = ...;
 MGResources Resources = Desktop.Resources;
 Texture2D Texture = Content.Load<Texture2D>("Foo");
@@ -191,7 +192,8 @@ Remarks: Values are stored on a stack. A closing tag reverts to the previous unc
 ![action](https://user-images.githubusercontent.com/9426230/209588446-594bab5f-0655-4ab1-98d6-87d2826d4a85.gif)
 
 ```c#
-//  In order to reference an Action by a string key, we must add the Action delegate to the MGWindow instance
+//  In order to reference an Action by a string key, we must add the Action delegate to the MGResources instance,
+//  which is typically obtained from MGDesktop.Resources or MGElement.GetResources() (both return the same instance)
 MGDesktop Desktop = ...;
 MGResources Resources = Desktop.Resources;
 MGWindow Window = new(Desktop, 0, 0, 500, 500);
