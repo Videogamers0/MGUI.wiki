@@ -28,7 +28,7 @@ Window1.SetContent(CheckBox);
 
 ![window1](https://user-images.githubusercontent.com/9426230/209874328-fe94fc6f-d65e-42de-98bc-feb92151ac6a.png)
 
-Oftentimes you won't want the window to actually look like a window, and will instead just use it as an blank slate for your UI content. This can be achieved manually by doing things like hiding the title bar, setting the Padding and BorderThickness to 0, setting the Background to Transparent etc, or by setting `MGWindow.WindowStyle=WindowStyle.None`:
+If you just want to use the window as a blank slate for your UI content, then set `MGWindow.WindowStyle=WindowStyle.None`. This will hide several of the window's graphics, such as hiding its title bar, setting its `Padding` and `BorderThickness` to `0`, setting its `Background` to `Transparent` etc.
 
 <sub>XAML:</sub>
 ```xaml
